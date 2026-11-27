@@ -42,7 +42,6 @@ server.on('clientError', (error, socket) => {
 
 server.listen(PORT, HOST, () => {
   console.log(`The Daily Bites & Sips is open at http://${HOST}:${PORT}`);
-  console.log('Checkout is in demo mode: card details are validated and discarded, never stored.');
 });
 
 function shutdown() {

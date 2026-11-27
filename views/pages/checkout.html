@@ -100,18 +100,10 @@
             </section>
 
             <section class="step-panel" data-step="2" aria-labelledby="checkout-step-2" hidden>
-              <h2 id="checkout-step-2">How would you like to pay?</h2>
+              <h2 id="checkout-step-2">How you'll pay</h2>
               <div class="pay-options" role="radiogroup" aria-label="Payment method">
-                <label class="pay-option" data-pay-option="card">
-                  <input type="radio" name="paymentMethod" value="card" checked>
-                  <span class="pay-option-body">
-                    <span class="pay-option-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-card"></use></svg></span>
-                    <span class="pay-option-copy"><strong>Card</strong><small>Visa, Mastercard or Verve. Validated then discarded.</small></span>
-                    <span class="pay-radio" aria-hidden="true"></span>
-                  </span>
-                </label>
                 <label class="pay-option" data-pay-option="delivery">
-                  <input type="radio" name="paymentMethod" value="delivery">
+                  <input type="radio" name="paymentMethod" value="delivery" checked>
                   <span class="pay-option-body">
                     <span class="pay-option-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-cash"></use></svg></span>
                     <span class="pay-option-copy"><strong>Pay on delivery</strong><small>Cash or mobile money when your order arrives.</small></span>
@@ -121,37 +113,7 @@
               </div>
               <p class="field-error" id="error-paymentMethod" data-error-for="paymentMethod" role="alert"></p>
 
-              <div class="card-fields" id="card-fields">
-                <div class="demo-note">
-                  <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-lock"></use></svg>
-                  <span>Demo checkout — no real charge is made. Card details are validated in the browser and on our server, then discarded. Use the test card below.</span>
-                </div>
-                <div class="field" data-field="cardName">
-                  <label for="cardName">Name on card</label>
-                  <input type="text" id="cardName" name="cardName" autocomplete="cc-name" aria-describedby="error-cardName">
-                  <p class="field-error" id="error-cardName" data-error-for="cardName" role="alert"></p>
-                </div>
-                <div class="field" data-field="cardNumber">
-                  <label for="cardNumber">Card number</label>
-                  <input type="text" id="cardNumber" name="cardNumber" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242" maxlength="23" aria-describedby="error-cardNumber">
-                  <p class="field-error" id="error-cardNumber" data-error-for="cardNumber" role="alert"></p>
-                </div>
-                <div class="field-row">
-                  <div class="field" data-field="cardExpiry">
-                    <label for="cardExpiry">Expiry</label>
-                    <input type="text" id="cardExpiry" name="cardExpiry" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" maxlength="5" aria-describedby="error-cardExpiry">
-                    <p class="field-error" id="error-cardExpiry" data-error-for="cardExpiry" role="alert"></p>
-                  </div>
-                  <div class="field" data-field="cardCvc">
-                    <label for="cardCvc">CVC</label>
-                    <input type="text" id="cardCvc" name="cardCvc" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4" aria-describedby="error-cardCvc">
-                    <p class="field-error" id="error-cardCvc" data-error-for="cardCvc" role="alert"></p>
-                  </div>
-                </div>
-                <button type="button" class="text-button" id="test-card">Fill test card 4242 4242 4242 4242</button>
-              </div>
-
-              <div class="pay-note" id="delivery-payment-note" hidden>
+              <div class="pay-note" id="delivery-payment-note">
                 <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-cash"></use></svg>
                 <p>Pay the rider with cash or mobile money. Your order is confirmed now and payment is collected on arrival.</p>
               </div>
@@ -192,7 +154,7 @@
                   <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-lock"></use></svg>
                 </button>
               </div>
-              <p class="secure-fineprint"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield"></use></svg>Secure demo checkout. No card details are ever stored.</p>
+              <p class="secure-fineprint"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield"></use></svg>No payment is taken online. You pay the rider with cash or mobile money.</p>
             </section>
           </form>
 
@@ -209,7 +171,7 @@
               <div class="totals-grand"><dt>Total</dt><dd id="summary-total">GH₵0.00</dd></div>
             </dl>
             <p class="summary-note" id="summary-delivery-note"></p>
-            <div class="secure-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield"></use></svg><span>Server-verified prices. Card data never stored.</span></div>
+            <div class="secure-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield"></use></svg><span>Server-verified prices. Pay on delivery.</span></div>
           </aside>
         </div>
       </div>

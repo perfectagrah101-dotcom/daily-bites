@@ -28,15 +28,7 @@ function makePayload(overrides = {}) {
       notes: 'Ring the bell twice',
       preferredDate: '2026-11-25',
     },
-    payment: {
-      method: 'card',
-      card: {
-        number: '4242 4242 4242 4242',
-        name: 'Ama Mensah',
-        expiry: '12/30',
-        cvc: '123',
-      },
-    },
+    payment: { method: 'delivery' },
     acceptTerms: true,
     idempotencyKey: 'test-key-0001',
     ...overrides,
@@ -49,23 +41,20 @@ function makeService() {
   return { store, orders };
 }
 
-test('places a valid card order and stores only non-sensitive card data', async () => {
+test('places a valid pay-on-delivery order', async () => {
   const { store, orders } = makeService();
   const result = await orders.place(makePayload());
 
   assert.match(result.order.number, ORDER_RE);
   assert.equal(result.replay, false);
-  assert.equal(result.order.payment.method, 'card');
-  assert.equal(result.order.payment.brand, 'Visa');
-  assert.equal(result.order.payment.last4, '4242');
-  assert.equal(result.order.payment.status, 'paid');
+  assert.equal(result.order.payment.method, 'delivery');
+  assert.equal(result.order.payment.status, 'due_on_delivery');
   assert.equal(result.order.totals.total, 7000);
   assert.equal(result.order.customer.email, 'ama@example.com');
   assert.equal(result.order.customer.phone, '0241234567');
   assert.equal(store.size, 1);
 
   const persisted = JSON.stringify(store.all()[0]);
-  assert.equal(persisted.includes('4242424242424242'), false);
   assert.equal(persisted.includes('"cvc"'), false);
   assert.equal(result.order.idempotencyKey, undefined);
 });
@@ -121,34 +110,22 @@ test('rejects invalid variants, quantities and missing items', async () => {
   );
 });
 
-test('rejects bad card numbers, expiry and missing consent', async () => {
-  const { orders } = makeService();
+test('rejects card payments and missing consent', async () => {
+  const { store, orders } = makeService();
 
   await assert.rejects(
     orders.place(
       makePayload({
         payment: {
           method: 'card',
-          card: { number: '4242 4242 4242 4241', name: 'Ama Mensah', expiry: '12/30', cvc: '123' },
+          card: { number: '4242 4242 4242 4242', name: 'Ama Mensah', expiry: '12/30', cvc: '123' },
         },
         idempotencyKey: 'test-key-0002',
       })
     ),
-    (error) => Boolean(error.fields['payment.card.number'])
+    (error) => error.status === 400 && Boolean(error.fields['payment.method'])
   );
-
-  await assert.rejects(
-    orders.place(
-      makePayload({
-        payment: {
-          method: 'card',
-          card: { number: '4242 4242 4242 4242', name: 'Ama Mensah', expiry: '01/20', cvc: '123' },
-        },
-        idempotencyKey: 'test-key-0003',
-      })
-    ),
-    (error) => Boolean(error.fields['payment.card.expiry'])
-  );
+  assert.equal(store.size, 0);
 
   await assert.rejects(
     orders.place(makePayload({ acceptTerms: false, idempotencyKey: 'test-key-0004' })),

@@ -26,8 +26,7 @@ function makePayload(overrides = {}) {
       city: 'Accra',
     },
     payment: {
-      method: 'card',
-      card: { number: '4242424242424242', name: 'Ama Mensah', expiry: '12/30', cvc: '123' },
+      method: 'delivery',
     },
     acceptTerms: true,
     idempotencyKey: 'http-test-key-01',
@@ -91,10 +90,9 @@ test('places an order and lets the buyer look it up', async (t) => {
   const created = await response.json();
   assert.match(created.order.number, /^BSN-[A-Z2-9]{8}$/);
   assert.equal(created.order.totals.total, 7000);
-  assert.equal(created.order.payment.last4, '4242');
+  assert.equal(created.order.payment.method, 'delivery');
   assert.ok(created.token);
   assert.equal(store.size, 1);
-  assert.equal(JSON.stringify(created).includes('4242424242424242'), false);
 
   const lookup = await fetch(
     `${base}/api/orders/${created.order.number}?email=AMA@example.com`

@@ -1,0 +1,32 @@
+# Render Blueprint for The Daily Bites & Sips storefront.
+# Render dashboard → New → Blueprint → pick this repository.
+services:
+  - type: web
+    name: daily-bites
+    runtime: node
+    # Starter (paid) is required for the persistent disk below. On the free
+    # plan the disk is not available and saved orders are lost on restart.
+    plan: starter
+    region: frankfurt
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY
+        value: "1"
+      - key: APP_SECRET
+        generateValue: true
+      - key: DB_FILE
+        value: /var/data/orders.jsonl
+      # Set PUBLIC_URL to the site's https address once you know it,
+      # e.g. https://daily-bites.onrender.com
+      - key: PUBLIC_URL
+        sync: false
+    disk:
+      name: orders
+      mountPath: /var/data
+      sizeGB: 1

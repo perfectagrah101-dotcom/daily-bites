@@ -1798,15 +1798,26 @@
     }
   }
 
+  const ORDER_STATUS_LABELS = {
+    confirmed: 'Order received',
+    preparing: 'Being prepared',
+    out_for_delivery: 'Out for delivery',
+    delivered: 'Delivered',
+    cancelled: 'Cancelled',
+  };
+
   function trackCard(order) {
     const count = order.items.reduce(
       (sum, item) => sum + (item.kind === 'catering' ? 1 : Number(item.quantity) || 0),
       0
     );
     const payment =
-      order.payment.method === 'card'
-        ? `${order.payment.brand || 'Card'} ending ${order.payment.last4 || '••••'}`
-        : 'Pay on delivery';
+      order.paymentStatus === 'paid'
+        ? 'Paid'
+        : order.payment.method === 'card'
+          ? `${order.payment.brand || 'Card'} ending ${order.payment.last4 || '••••'}`
+          : 'Pay on delivery';
+    const statusLabel = ORDER_STATUS_LABELS[order.status] || order.status;
 
     return `
       <div class="track-card" tabindex="-1">
@@ -1814,7 +1825,7 @@
         <p>${esc(`${order.customer.firstName} ${order.customer.lastName}`.trim())} · ${esc(
           order.customer.email
         )}</p>
-        <span class="track-status">${icon('check')} ${esc(order.status)}</span>
+        <span class="track-status track-status--${esc(order.status)}">${icon(order.status === 'cancelled' ? 'x' : 'check')} ${esc(statusLabel)}</span>
         <p>${count} ${count === 1 ? 'item' : 'items'} · ${money(order.totals.total)} · ${esc(
           payment
         )}</p>

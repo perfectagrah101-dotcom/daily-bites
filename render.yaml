@@ -26,6 +26,9 @@ services:
       # e.g. https://daily-bites.onrender.com
       - key: PUBLIC_URL
         sync: false
+      # Password for the owner-only orders page at /admin. Choose a long one.
+      - key: ADMIN_PASSWORD
+        sync: false
     disk:
       name: orders
       mountPath: /var/data

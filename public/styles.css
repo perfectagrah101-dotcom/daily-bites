@@ -4499,3 +4499,13 @@ a.back-link {
 .track-other {
   margin-top: 14px;
 }
+
+.track-card .track-status--cancelled {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.track-card .track-status--out_for_delivery,
+.track-card .track-status--delivered {
+  background: var(--color-golden-soft);
+}

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Orders — The Daily Bites &amp; Sips admin</title>
+  <meta name="theme-color" content="#3A0508">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Karla:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <header class="a-header">
+    <div class="a-wrap a-header-inner">
+      <a class="a-brand" href="/"><img src="/img/logo.png" width="1216" height="335" alt="The Daily Bites &amp; Sips"></a>
+      <span class="a-header-tag">Admin</span>
+      <div class="a-header-actions" id="header-actions" hidden>
+        <button type="button" class="a-btn a-btn--ghost-light" id="refresh">Refresh</button>
+        <button type="button" class="a-btn a-btn--ghost-light" id="logout">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="a-wrap a-main">
+    <p class="a-loading" id="boot">Loading…</p>
+
+    <section class="a-panel a-narrow" id="view-disabled" hidden>
+      <h1>The admin page is switched off</h1>
+      <p>To turn it on, add an environment variable called <code>ADMIN_PASSWORD</code> with a strong password, then restart the site.</p>
+      <p>On Render: open your service → <strong>Environment</strong> → <strong>Add Environment Variable</strong> → <strong>Save, rebuild, and deploy</strong>.</p>
+    </section>
+
+    <section class="a-panel a-narrow" id="view-login" hidden>
+      <h1>Sign in</h1>
+      <p class="a-muted">Enter the admin password to see and manage orders.</p>
+      <form id="login-form" novalidate>
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
+        <p class="a-error" id="login-error" role="alert"></p>
+        <button type="submit" class="a-btn a-btn--primary a-btn--block" id="login-submit">Sign in</button>
+      </form>
+    </section>
+
+    <section id="view-orders" hidden>
+      <div class="a-titlebar">
+        <h1>Orders</h1>
+        <p class="a-muted" id="updated-at" aria-live="polite"></p>
+      </div>
+
+      <div class="a-stats" id="stats"></div>
+
+      <div class="a-toolbar">
+        <div class="a-tabs" role="group" aria-label="Filter orders">
+          <button type="button" class="a-tab is-active" data-filter="active" aria-pressed="true">To do</button>
+          <button type="button" class="a-tab" data-filter="all" aria-pressed="false">All</button>
+          <button type="button" class="a-tab" data-filter="delivered" aria-pressed="false">Delivered</button>
+          <button type="button" class="a-tab" data-filter="cancelled" aria-pressed="false">Cancelled</button>
+        </div>
+        <input type="search" id="search" class="a-search" placeholder="Search number, name or phone" aria-label="Search orders">
+      </div>
+
+      <p class="a-error" id="orders-error" role="alert"></p>
+      <div class="a-orders" id="orders"></div>
+    </section>
+  </main>
+
+  <div class="a-toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="/admin/admin.js" defer></script>
+</body>
+</html>

@@ -28,6 +28,7 @@ const app = createApp({
   secret,
   publicUrl: process.env.PUBLIC_URL || '',
   trustProxy: process.env.TRUST_PROXY === '1',
+  adminPassword: process.env.ADMIN_PASSWORD || '',
 });
 
 const server = http.createServer(app);
@@ -42,6 +43,11 @@ server.on('clientError', (error, socket) => {
 
 server.listen(PORT, HOST, () => {
   console.log(`The Daily Bites & Sips is open at http://${HOST}:${PORT}`);
+  console.log(
+    process.env.ADMIN_PASSWORD
+      ? 'Admin page: /admin'
+      : 'Admin page is off. Set ADMIN_PASSWORD to turn it on.'
+  );
 });
 
 function shutdown() {

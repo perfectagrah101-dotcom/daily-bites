@@ -7,7 +7,9 @@ const { createApp } = require('./lib/app');
 const { createFileStore } = require('./lib/store');
 
 const PORT = Number(process.env.PORT) || 3000;
-const HOST = process.env.HOST || '127.0.0.1';
+// Locally the shop only listens on this computer. On a host such as Render
+// (which sets RENDER=true) it must listen on all interfaces to be reachable.
+const HOST = process.env.HOST || (process.env.RENDER ? '0.0.0.0' : '127.0.0.1');
 
 let secret = process.env.APP_SECRET;
 if (!secret) {

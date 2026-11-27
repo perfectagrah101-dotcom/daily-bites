@@ -1,0 +1,51 @@
+'use strict';
+
+const http = require('node:http');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { createApp } = require('./lib/app');
+const { createFileStore } = require('./lib/store');
+
+const PORT = Number(process.env.PORT) || 3000;
+const HOST = process.env.HOST || '127.0.0.1';
+
+let secret = process.env.APP_SECRET;
+if (!secret) {
+  secret = crypto.randomBytes(32).toString('hex');
+  console.warn(
+    'APP_SECRET is not set; using an ephemeral secret. Receipt tokens reset when the server restarts.'
+  );
+}
+
+const store = createFileStore(
+  process.env.DB_FILE || path.join(__dirname, 'data', 'orders.jsonl')
+);
+
+const app = createApp({
+  store,
+  secret,
+  publicUrl: process.env.PUBLIC_URL || '',
+  trustProxy: process.env.TRUST_PROXY === '1',
+});
+
+const server = http.createServer(app);
+server.headersTimeout = 15_000;
+server.requestTimeout = 30_000;
+server.keepAliveTimeout = 5_000;
+
+server.on('clientError', (error, socket) => {
+  if (!socket.writable) return;
+  socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n');
+});
+
+server.listen(PORT, HOST, () => {
+  console.log(`The Daily Bites & Sips is open at http://${HOST}:${PORT}`);
+  console.log('Checkout is in demo mode: card details are validated and discarded, never stored.');
+});
+
+function shutdown() {
+  server.close(() => process.exit(0));
+}
+
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);

@@ -1,0 +1,70 @@
+<!--page {"title":"Event catering in Accra — The Daily Bites & Sips","description":"Per-guest plantain chips and Sobolo packages for weddings, naming ceremonies, church and office events in Accra, with volume discounts.","nav":"catering"} -->
+    <div id="store-view">
+      <section class="section catering page-first" id="catering">
+        <div class="wrap">
+          <header class="section-head section-head--light">
+            <p class="eyebrow eyebrow--light">Bulk &amp; events</p>
+            <h1>Feed the whole celebration.</h1>
+            <p class="section-sub">Weddings, naming ceremonies, church events and office parties. Build a per-guest package below — the bigger the crowd, the better the price.</p>
+          </header>
+
+          <div class="package-grid" id="package-grid"></div>
+
+          <div class="builder" id="catering-builder">
+            <div class="builder-form">
+              <div class="builder-head">
+                <p class="summary-eyebrow">Build your package</p>
+                <h3 id="builder-title">The Celebration Spread</h3>
+                <p id="builder-sub">Weddings, engagements and church celebrations.</p>
+              </div>
+
+              <div class="field">
+                <div class="field-top">
+                  <label for="guest-count">Guests</label>
+                  <span class="hint" id="guest-hint">50–300 guests</span>
+                </div>
+                <div class="guest-control">
+                  <input type="range" id="guest-range" min="50" max="300" step="1" value="80" aria-label="Adjust guest count">
+                  <input type="number" id="guest-count" min="50" max="300" step="1" value="80" inputmode="numeric" autocomplete="off">
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="event-date">Event date</label>
+                  <input type="date" id="event-date" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label for="event-name">Event name <span class="optional">optional</span></label>
+                  <input type="text" id="event-name" placeholder="e.g. Mensah wedding" maxlength="100" autocomplete="off">
+                </div>
+              </div>
+
+              <p class="builder-note"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-clock"></use></svg><span id="lead-note">Order at least 3 days ahead. We confirm every event by phone.</span></p>
+            </div>
+
+            <aside class="builder-summary" aria-label="Catering quote">
+              <p class="summary-eyebrow summary-eyebrow--light">Your quote</p>
+              <div class="quote-row">
+                <span id="quote-package">The Celebration Spread</span>
+                <span id="quote-per-guest">GH₵38.00 / guest</span>
+              </div>
+              <div class="quote-row">
+                <span id="quote-guests">80 guests</span>
+                <span id="quote-base">GH₵3,040.00</span>
+              </div>
+              <div class="quote-row quote-row--discount" id="quote-discount-row" hidden>
+                <span id="quote-discount-label">Volume discount</span>
+                <span id="quote-discount">− GH₵0.00</span>
+              </div>
+              <div class="quote-total">
+                <span>Total</span>
+                <strong id="quote-total">GH₵3,040.00</strong>
+              </div>
+              <button type="button" class="btn btn-order btn-block" id="catering-add">Add package to basket</button>
+              <p class="quote-note">Delivery is calculated at checkout. Alcohol-free, always.</p>
+            </aside>
+          </div>
+        </div>
+      </section>
+    </div>

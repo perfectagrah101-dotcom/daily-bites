@@ -1,0 +1,68 @@
+<!--page {"title":"Shop chips, pastries, combos & drinks — The Daily Bites & Sips","description":"Order plantain chips, pastry sticks, combo packs and chilled Sobolo, Cocoa and Mashed Kenkey with next-day delivery across Greater Accra.","nav":"shop"} -->
+    <div id="store-view">
+      <section class="section shop page-first" id="shop">
+        <div class="wrap">
+          <header class="section-head">
+            <p class="eyebrow">The menu</p>
+            <h1>Bites &amp; sips</h1>
+            <p class="section-sub">Plantain chips, pastries, combo packs and authentic Ghanaian drinks. Pick a size, add to your basket and we'll handle the rest.</p>
+          </header>
+
+          <div class="shop-toolbar">
+            <div class="filter-tabs" role="group" aria-label="Filter products by category">
+              <button type="button" class="filter-tab is-active" data-category="all" aria-pressed="true">Everything</button>
+              <button type="button" class="filter-tab" data-category="chips" aria-pressed="false">Plantain chips</button>
+              <button type="button" class="filter-tab" data-category="snacks" aria-pressed="false">Pastries</button>
+              <button type="button" class="filter-tab" data-category="drinks" aria-pressed="false">Drinks</button>
+              <button type="button" class="filter-tab" data-category="combos" aria-pressed="false">Combos</button>
+            </div>
+            <div class="toolbar-right">
+              <label class="search-field">
+                <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>
+                <span class="sr-only">Search products</span>
+                <input type="search" id="product-search" placeholder="Search the menu" autocomplete="off" spellcheck="false">
+              </label>
+              <label class="sort-field">
+                <span class="sr-only">Sort products</span>
+                <select id="product-sort">
+                  <option value="featured">Featured</option>
+                  <option value="price-asc">Price: low to high</option>
+                  <option value="price-desc">Price: high to low</option>
+                  <option value="name">Name A–Z</option>
+                </select>
+                <svg class="icon sort-chevron" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg>
+              </label>
+            </div>
+          </div>
+
+          <p class="results-meta" id="results-meta" aria-live="polite"></p>
+          <div class="product-grid" id="product-grid"></div>
+          <div class="catalog-state" id="catalog-empty" hidden>
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>
+            <h3>Nothing matches that search</h3>
+            <p>Try “sobolo”, “chips” or clear the filters to see everything.</p>
+            <button type="button" class="btn btn-ghost" id="clear-filters">Clear filters</button>
+          </div>
+          <div class="catalog-state" id="catalog-error" hidden>
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-alert"></use></svg>
+            <h3>We couldn't load the menu</h3>
+            <p>Check your connection and try again.</p>
+            <button type="button" class="btn btn-primary" id="retry-catalog">Try again</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section cta-band">
+        <div class="wrap cta-band-inner reveal">
+          <div>
+            <p class="eyebrow eyebrow--light">Bulk &amp; events</p>
+            <h2>Buying for an event?</h2>
+            <p>Catering packages start at 50 guests, with bigger discounts for bigger crowds.</p>
+          </div>
+          <div class="cta-band-actions">
+            <a class="btn btn-gold" href="/catering">See catering packages <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a>
+            
+          </div>
+        </div>
+      </section>
+    </div>

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
+  <link rel="canonical" href="{{canonical}}">
+  <meta name="theme-color" content="#3A0508">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Karla:wght@300;400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body data-page="{{page}}">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-basket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.2 11.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4-5.8-3-5.8 3 1.1-6.4L2.6 9.4l6.5-.9L12 2.6Z"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h10v9H3zM13 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4C10 4 4 9 4 17c0 1 .1 2 .3 3C13 20 20 14 20 4Z"/><path d="M5 19c3-6 7-9 11-11"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h3l1.5 4-2 1.5a12 12 0 0 0 5 5L15 11.5l4 1.5v3a2 2 0 0 1-2 2A15 15 0 0 1 4 5a2 2 0 0 1 2-2Z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20"/><circle cx="9.5" cy="7" r="3.5"/><path d="M17 4.2a3.5 3.5 0 0 1 0 6.6M21 20v-1.5a4 4 0 0 0-3-3.87"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></symbol>
+    <symbol id="i-cash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></symbol>
+  </svg>
+
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite" aria-atomic="false"></div>
+
+  <header class="site-header" id="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">
+        <img class="brand-logo" src="/img/logo.png" width="1216" height="335" alt="The Daily Bites &amp; Sips — home">
+      </a>
+
+      <nav class="primary-nav" aria-label="Primary">
+        <a href="/shop" data-nav="shop">Shop</a>
+        <a href="/catering" data-nav="catering">Catering</a>
+        <a href="/about" data-nav="about">About us</a>
+        <a href="/faq" data-nav="faq">FAQs</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="header-track" data-open-track>Track order</button>
+        <button type="button" class="cart-button" id="cart-open" aria-label="Open basket" aria-haspopup="dialog" aria-controls="cart-drawer">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-basket"></use></svg>
+          <span class="cart-button-text">Basket</span>
+          <span class="cart-count" id="cart-count">0</span>
+        </button>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-menu"></use></svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile" hidden>
+      <a href="/" data-nav="home">Home</a>
+      <a href="/shop" data-nav="shop">Shop</a>
+      <a href="/catering" data-nav="catering">Events &amp; catering</a>
+      <a href="/about" data-nav="about">About us</a>
+      <a href="/faq" data-nav="faq">FAQs</a>
+      <button type="button" data-open-track>Track an order</button>
+    </nav>
+  </header>
+
+  <main id="main">
+{{content}}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <a class="brand brand--footer" href="/">
+          <img class="brand-logo" src="/img/logo.png" width="1216" height="335" alt="The Daily Bites &amp; Sips — home" loading="lazy">
+        </a>
+        <p>Tasty treats today, repeat tomorrow. Plantain chips, pastries, combos and authentic Ghanaian drinks.</p>
+        <div class="footer-contact">
+          <a href="tel:+233591547260"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-phone"></use></svg>059 154 7260</a>
+          <a href="tel:+233530786690"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-phone"></use></svg>053 078 6690</a>
+          <a href="mailto:hello@dailybitesandsips.example"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"></use></svg>hello@dailybitesandsips.example</a>
+        </div>
+      </div>
+      <nav class="footer-col" aria-label="Shop">
+        <h2>Shop</h2>
+        <a href="/shop">Everything</a>
+        <a href="/shop?category=chips">Plantain chips</a>
+        <a href="/shop?category=snacks">Pastries</a>
+        <a href="/shop?category=drinks">Drinks</a>
+        <a href="/shop?category=combos">Combos</a>
+        <a href="/catering">Event catering</a>
+      </nav>
+      <nav class="footer-col" aria-label="Help">
+        <h2>Help</h2>
+        <a href="/faq">Delivery &amp; returns</a>
+        <a href="/faq">FAQs</a>
+        <a href="/about">About us</a>
+        <button type="button" data-open-track>Track an order</button>
+        <a href="mailto:hello@dailybitesandsips.example">Contact us</a>
+      </nav>
+      <div class="footer-col">
+        <h2>Find us</h2>
+        <p>Tema Community 22</p>
+        <p>Ashiaman Christian Village</p>
+        <p>Mon–Sat · 9am–8pm<br>Sunday · 12pm–6pm</p>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <p>© <span id="year">2026</span> The Daily Bites &amp; Sips. Tasty treats today, repeat tomorrow.</p>
+      <p class="footer-demo">Demo storefront — no real payments are processed.</p>
+    </div>
+  </footer>
+
+  <div class="mobile-bar" id="mobile-bar" hidden>
+    <button type="button" class="mobile-bar-button" id="mobile-cart" aria-haspopup="dialog" aria-controls="cart-drawer">
+      <span class="mobile-bar-label">Basket <span id="mobile-count">0</span></span>
+      <strong id="mobile-total">GH₵0.00</strong>
+    </button>
+  </div>
+
+  <div class="cart-layer" id="cart-layer">
+    <div class="scrim" data-close-cart></div>
+    <aside class="cart-drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" tabindex="-1">
+      <header class="cart-head">
+        <div>
+          <p class="summary-eyebrow">Your basket</p>
+          <h2 id="cart-title">Good choices, <span id="cart-count-label">0</span> so far</h2>
+        </div>
+        <button type="button" class="icon-button" data-close-cart aria-label="Close basket">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg>
+        </button>
+      </header>
+
+      <div class="cart-body">
+        <div class="cart-items" id="cart-items"></div>
+        <div class="cart-empty" id="cart-empty">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-basket"></use></svg>
+          <h3>Your basket is empty</h3>
+          <p>Start with a pack of plantain chips and a cold Sobolo.</p>
+          <a class="btn btn-primary" href="/shop">Browse the menu</a>
+        </div>
+      </div>
+
+      <footer class="cart-foot" id="cart-footer" hidden>
+        <div class="free-delivery" id="free-delivery">
+          <div class="free-copy">
+            <span id="free-text">Add GH₵200.00 more for free delivery</span>
+            <strong id="free-amount"></strong>
+          </div>
+          <div class="free-track" aria-hidden="true"><span id="free-fill"></span></div>
+        </div>
+
+        <div class="field field--compact">
+          <label for="cart-zone">Delivery area</label>
+          <div class="select-wrap">
+            <select id="cart-zone"></select>
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg>
+          </div>
+        </div>
+
+        <dl class="totals">
+          <div><dt>Subtotal</dt><dd id="cart-subtotal">GH₵0.00</dd></div>
+          <div id="cart-discount-row" hidden><dt>Catering saving</dt><dd id="cart-discount">− GH₵0.00</dd></div>
+          <div><dt>Delivery</dt><dd id="cart-delivery">GH₵0.00</dd></div>
+          <div class="totals-grand"><dt>Total</dt><dd id="cart-total">GH₵0.00</dd></div>
+        </dl>
+        <button type="button" class="btn btn-order btn-block" id="cart-checkout">Checkout <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></button>
+        <p class="cart-note">Prices include VAT. Secure demo checkout.</p>
+      </footer>
+    </aside>
+  </div>
+
+  <dialog class="dialog" id="track-dialog" aria-labelledby="track-title">
+    <button type="button" class="icon-button dialog-close" data-close-track aria-label="Close order lookup">
+      <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg>
+    </button>
+    <p class="eyebrow">Order lookup</p>
+    <h2 id="track-title">Track your orders</h2>
+    <p class="dialog-sub" id="track-sub">Enter the order number and the email used at checkout.</p>
+    <div class="track-list" id="track-list" role="status" aria-live="polite" hidden></div>
+    <button type="button" class="text-button track-other" id="track-other" hidden>Track a different order</button>
+    <form id="track-form" novalidate>
+      <div class="field">
+        <label for="track-order">Order number</label>
+        <input type="text" id="track-order" name="order" placeholder="BSN-XXXXXXXX" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="track-email">Email</label>
+        <input type="email" id="track-email" name="email" autocomplete="email" inputmode="email">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" id="track-submit">Find my order</button>
+      <div class="track-result" id="track-result" role="status" aria-live="polite"></div>
+    </form>
+  </dialog>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

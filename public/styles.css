@@ -3706,7 +3706,7 @@ input[type='range'] {
 .toast-region {
   position: fixed;
   right: 20px;
-  bottom: 92px; /* above the WhatsApp button */
+  bottom: 160px; /* above the call and WhatsApp buttons */
   z-index: 120;
   display: flex;
   flex-direction: column;
@@ -3758,7 +3758,8 @@ input[type='range'] {
 
 /* ---------- WhatsApp chat button ---------- */
 
-.wa-float {
+.wa-float,
+.call-float {
   position: fixed;
   right: 20px;
   bottom: calc(20px + env(safe-area-inset-bottom));
@@ -3778,23 +3779,39 @@ input[type='range'] {
   transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
 
-.wa-float .icon {
+.wa-float .icon,
+.call-float .icon {
   width: 28px;
   height: 28px;
 }
 
-.wa-float:hover {
+/* Call button sits just above the WhatsApp button. */
+.call-float {
+  bottom: calc(88px + env(safe-area-inset-bottom));
+  background: var(--color-order);
+  color: var(--color-on-order);
+}
+
+.call-float .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.wa-float:hover,
+.call-float:hover {
   transform: translateY(-2px);
   box-shadow: 0 18px 34px -12px rgba(0, 0, 0, 0.6);
 }
 
-.wa-float:focus-visible {
+.wa-float:focus-visible,
+.call-float:focus-visible {
   outline: 3px solid var(--color-outline);
   outline-offset: 3px;
 }
 
 /* Keep checkout free of distractions. */
-body[data-page='checkout'] .wa-float {
+body[data-page='checkout'] .wa-float,
+body[data-page='checkout'] .call-float {
   display: none;
 }
 
@@ -4281,8 +4298,9 @@ a.back-link {
     display: block;
   }
 
-  /* Round, icon-only button on phones, lifted above the basket bar. */
-  .wa-float {
+  /* Round, icon-only buttons on phones, lifted above the basket bar. */
+  .wa-float,
+  .call-float {
     right: 16px;
     width: 56px;
     padding: 0;
@@ -4298,8 +4316,16 @@ a.back-link {
     white-space: nowrap;
   }
 
+  .call-float {
+    bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+
   .mobile-bar:not([hidden]) ~ .wa-float {
     bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+
+  .mobile-bar:not([hidden]) ~ .call-float {
+    bottom: calc(152px + env(safe-area-inset-bottom));
   }
 
   body {
@@ -4512,6 +4538,7 @@ a.back-link {
   .site-footer,
   .mobile-bar,
   .wa-float,
+  .call-float,
   .cart-layer,
   .dialog,
   .toast-region,

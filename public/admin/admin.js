@@ -77,8 +77,8 @@
   function show(view) {
     $('#boot').hidden = true;
     state.view = view;
-    for (const name of ['disabled', 'login', 'orders', 'prices']) $(`#view-${name}`).hidden = name !== view;
-    const signedIn = view === 'orders' || view === 'prices';
+    for (const name of ['disabled', 'login', 'orders', 'prices', 'photos']) $(`#view-${name}`).hidden = name !== view;
+    const signedIn = ['orders', 'prices', 'photos'].includes(view);
     $('#header-actions').hidden = !signedIn;
     $('#view-switch').hidden = !signedIn;
     $$('.a-switch-btn').forEach((btn) => {
@@ -95,6 +95,7 @@
       }, REFRESH_MS);
     }
     if (view === 'prices') loadPrices();
+    if (view === 'photos') loadPhotos();
     if (view === 'login') setTimeout(() => $('#password').focus(), 30);
   }
 
@@ -266,6 +267,193 @@
       toast(error.message || 'Could not update the order.', 'error');
     }
   }
+
+  /* ---------- photos ---------- */
+
+  const MAX_SIDE = 1600;
+
+  // Shrinks big phone photos before upload (and fixes their rotation).
+  async function preparePhoto(file) {
+    try {
+      const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
+      canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close?.();
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.86));
+      if (blob) return blob;
+    } catch {
+      // Fall through and try sending the file as it is.
+    }
+    if (/^image\/(jpeg|png|webp)$/.test(file.type) && file.size <= 6 * 1024 * 1024) return file;
+    throw new Error('This photo type cannot be used. Please choose a JPG or PNG photo.');
+  }
+
+  function photoTile(product, photo, index, extra) {
+    const contain = product.photoFit === 'contain' ? ' a-photo-frame--contain' : '';
+    const canRemove = extra || product.photos.length > 1;
+    return `
+      <div class="a-photo">
+        <div class="a-photo-frame${contain}">
+          <img src="${esc(photo.url)}" alt="${esc(`${product.name} photo ${index + 1}`)}" loading="lazy">
+          ${index === 0 && !extra ? '<span class="a-photo-tag">Main</span>' : ''}
+        </div>
+        <div class="a-photo-actions">
+          <button type="button" data-photo-action="replace" data-index="${index}">Replace</button>
+          ${index > 0 && !extra ? `<button type="button" data-photo-action="main" data-index="${index}">Make main</button>` : ''}
+          ${canRemove ? `<button type="button" data-photo-action="remove" data-index="${index}">Remove</button>` : ''}
+        </div>
+      </div>`;
+  }
+
+  function variantTile(product, variant) {
+    const contain = product.photoFit === 'contain' ? ' a-photo-frame--contain' : '';
+    return `
+      <div class="a-photo">
+        <div class="a-photo-frame${contain}">
+          <img src="${esc(variant.photo)}" alt="${esc(`${product.name}, ${variant.label}`)}" loading="lazy">
+          <span class="a-photo-tag">${esc(variant.label)}</span>
+        </div>
+        <div class="a-photo-actions">
+          <button type="button" data-photo-action="variant" data-variant="${esc(variant.id)}">Replace</button>
+          ${variant.changed ? `<button type="button" data-photo-action="variant-reset" data-variant="${esc(variant.id)}">Use original</button>` : ''}
+        </div>
+      </div>`;
+  }
+
+  function addTile(product) {
+    return `<button type="button" class="a-photo-add" data-photo-action="add" aria-label="Add a photo of ${esc(product.name)}"><span aria-hidden="true">+</span>Add photo</button>`;
+  }
+
+  function photoProduct(product, max) {
+    const canAdd = product.photos.length < max;
+    const bySize = product.variants.length > 0;
+    // Products with a photo per size (plantain chips) show those first; their
+    // other photos are extras customers can flip to.
+    const gallery = bySize
+      ? `<p class="a-photo-sub">Photo for each size</p>
+         <div class="a-photo-grid">${product.variants.map((variant) => variantTile(product, variant)).join('')}</div>
+         <p class="a-photo-sub">Extra photos</p>
+         <div class="a-photo-grid">
+           ${product.photos.slice(1).map((photo, i) => photoTile(product, photo, i + 1, true)).join('')}
+           ${canAdd ? addTile(product) : ''}
+         </div>`
+      : `<div class="a-photo-grid">
+           ${product.photos.map((photo, index) => photoTile(product, photo, index, false)).join('')}
+           ${canAdd ? addTile(product) : ''}
+         </div>`;
+    return `
+      <div class="a-photo-product" data-photo-product="${esc(product.id)}">
+        <div class="a-photo-head">
+          <h3>${esc(product.name)}</h3>
+          ${product.changed ? '<button type="button" class="a-btn a-btn--quiet" data-photo-action="reset">Put back original photos</button>' : ''}
+        </div>
+        ${gallery}
+      </div>`;
+  }
+
+  function renderPhotos() {
+    const data = state.photos;
+    $('#photos').innerHTML = data.categories
+      .map((category) => {
+        const items = data.products.filter((product) => product.category === category.id);
+        if (!items.length) return '';
+        return `
+          <section class="a-price-group">
+            <h2>${esc(category.label)}</h2>
+            ${items.map((product) => photoProduct(product, data.maxPhotos)).join('')}
+          </section>`;
+      })
+      .join('');
+  }
+
+  async function loadPhotos() {
+    $('#photos-error').textContent = '';
+    try {
+      state.photos = await api('/api/admin/photos');
+      renderPhotos();
+    } catch (error) {
+      if (error.message === 'signed_out') return;
+      $('#photos').innerHTML = '';
+      $('#photos-error').textContent = 'Could not load photos. Check your connection and press Refresh.';
+    }
+  }
+
+  function setBusy(productId, message) {
+    const block = $(`[data-photo-product="${productId}"]`);
+    if (!block) return;
+    block.classList.toggle('is-busy', Boolean(message));
+    $('.a-photo-busy', block)?.remove();
+    if (message) $('.a-photo-head', block).insertAdjacentHTML('beforeend', `<span class="a-photo-busy">${esc(message)}</span>`);
+  }
+
+  async function uploadPhoto(target, file) {
+    setBusy(target.productId, 'Uploading…');
+    try {
+      const blob = await preparePhoto(file);
+      const query = new URLSearchParams({ action: target.action });
+      if (target.index !== undefined) query.set('index', target.index);
+      if (target.variant) query.set('variant', target.variant);
+      state.photos = await api(`/api/admin/photos/${encodeURIComponent(target.productId)}?${query}`, {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': blob.type || 'image/jpeg' },
+        body: blob,
+      });
+      renderPhotos();
+      toast(target.action === 'add' ? 'Photo added. The shop is updated.' : 'Photo replaced. The shop is updated.');
+    } catch (error) {
+      if (error.message === 'signed_out') return;
+      setBusy(target.productId, '');
+      toast(error.status === 413 ? 'That photo is too big. Try a smaller one.' : error.message || 'Could not upload the photo.', 'error');
+    }
+  }
+
+  async function changePhoto(productId, body) {
+    setBusy(productId, 'Saving…');
+    try {
+      state.photos = await api(`/api/admin/photos/${encodeURIComponent(productId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(body),
+      });
+      renderPhotos();
+      toast('Photos updated. The shop is updated.');
+    } catch (error) {
+      if (error.message === 'signed_out') return;
+      setBusy(productId, '');
+      toast(error.message || 'Could not update the photos.', 'error');
+    }
+  }
+
+  let pendingUpload = null;
+
+  $('#photos').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-photo-action]');
+    if (!button) return;
+    const productId = button.closest('[data-photo-product]').dataset.photoProduct;
+    const action = button.dataset.photoAction;
+    const index = button.dataset.index;
+
+    if (action === 'add' || action === 'replace' || action === 'variant') {
+      pendingUpload = { productId, action, index, variant: button.dataset.variant };
+      const input = $('#photo-file');
+      input.value = '';
+      input.click();
+      return;
+    }
+    if (action === 'remove' && !window.confirm('Remove this photo from the shop?')) return;
+    if (action === 'reset' && !window.confirm('Put back the original photos for this product? Photos you uploaded for it will be deleted.')) return;
+    changePhoto(productId, { action, index: index === undefined ? undefined : Number(index), variantId: button.dataset.variant });
+  });
+
+  $('#photo-file').addEventListener('change', (event) => {
+    const file = event.target.files && event.target.files[0];
+    if (!file || !pendingUpload) return;
+    const target = pendingUpload;
+    pendingUpload = null;
+    uploadPhoto(target, file);
+  });
 
   /* ---------- prices ---------- */
 
@@ -511,6 +699,7 @@
     }
     state.orders = [];
     state.prices = null;
+    state.photos = null;
     state.seen.clear();
     show('login');
   });
@@ -519,6 +708,8 @@
     if (state.view === 'prices') {
       if (hasUnsavedPrices() && !window.confirm('Refreshing will undo prices you have not saved. Continue?')) return;
       loadPrices();
+    } else if (state.view === 'photos') {
+      loadPhotos();
     } else {
       loadOrders();
     }

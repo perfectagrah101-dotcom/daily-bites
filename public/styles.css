@@ -4314,6 +4314,72 @@ a.back-link {
   padding: 3px;
 }
 
+/* photo gallery on product cards */
+.card-gallery {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.card-gallery-btn {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1.5px solid var(--color-dark);
+  border-radius: 50%;
+  background: rgba(253, 250, 240, 0.92);
+  color: var(--color-dark);
+  transform: translateY(-50%);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background 0.2s var(--ease);
+}
+
+.card-gallery-btn:hover {
+  background: var(--brand-gold);
+}
+
+.card-gallery-btn .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.card-gallery-btn--prev {
+  left: 10px;
+}
+
+.card-gallery-btn--next {
+  right: 10px;
+}
+
+.card-gallery-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  display: flex;
+  gap: 5px;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: rgba(58, 5, 8, 0.55);
+  transform: translateX(-50%);
+}
+
+.card-gallery-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(253, 250, 240, 0.55);
+}
+
+.card-gallery-dot.is-active {
+  background: var(--brand-gold);
+}
+
 /* category tiles */
 .category-grid--four {
   grid-template-columns: repeat(4, minmax(0, 1fr));

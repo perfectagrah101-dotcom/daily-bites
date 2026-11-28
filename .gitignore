@@ -3,3 +3,5 @@ data/*.jsonl
 .env
 .DS_Store
 data/prices.json
+data/photos.json
+data/uploads/

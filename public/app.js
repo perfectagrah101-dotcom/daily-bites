@@ -286,6 +286,39 @@
     return `<img class="product-photo${fitClass}" src="${esc(src)}" alt="${esc(alt)}" width="800" height="720" decoding="async"${eager ? '' : ' loading="lazy"'}>`;
   }
 
+  // All photos a card can flip through: the chosen size's photo first,
+  // then the product's other photos (added on the admin page).
+  function cardPhotos(product, variant) {
+    const photos = product.photos && product.photos.length ? product.photos : [product.photo].filter(Boolean);
+    // A size with its own photo replaces the main photo; extra photos follow.
+    const list = variant && variant.photo ? [variant.photo, ...photos.slice(1)] : photos;
+    return [...new Set(list.filter(Boolean))];
+  }
+
+  function galleryNav(product, photos, index = 0) {
+    if (photos.length < 2) return '';
+    const dots = photos
+      .map((_, i) => `<span class="card-gallery-dot${i === index ? ' is-active' : ''}"></span>`)
+      .join('');
+    return `
+      <button type="button" class="card-gallery-btn card-gallery-btn--prev" data-photo-step="-1" aria-label="Previous photo of ${esc(product.name)}">${icon('arrow-left')}</button>
+      <button type="button" class="card-gallery-btn card-gallery-btn--next" data-photo-step="1" aria-label="Next photo of ${esc(product.name)}">${icon('arrow-right')}</button>
+      <span class="card-gallery-dots" aria-hidden="true">${dots}</span>
+      <span class="sr-only" data-photo-count aria-live="polite">Photo ${index + 1} of ${photos.length}</span>`;
+  }
+
+  function showCardPhoto(card, product, variant, index) {
+    const photos = cardPhotos(product, variant);
+    const art = $('.card-art', card);
+    const img = $('.product-photo', card);
+    const gallery = $('[data-gallery]', card);
+    if (!art || !img || !photos.length) return;
+    const next = ((index % photos.length) + photos.length) % photos.length;
+    art.dataset.photoIndex = String(next);
+    if (img.getAttribute('src') !== photos[next]) img.setAttribute('src', photos[next]);
+    if (gallery) gallery.innerHTML = galleryNav(product, photos, next);
+  }
+
   function productVisual(product, variant) {
     const src = photoFor(product, variant);
     if (src) return photoImg(src, product.name, product.photoFit);
@@ -541,6 +574,7 @@
           <span class="badge">${esc(badge)}</span>
           ${productVisual(product, variant)}
           ${photoFor(product, variant) ? '' : '<span class="card-art-brand">Bites &amp; Sips</span>'}
+          <div class="card-gallery" data-gallery>${galleryNav(product, cardPhotos(product, variant))}</div>
         </div>
         <div class="card-body">
           <div class="card-head">
@@ -565,7 +599,7 @@
       </article>`;
   }
 
-  function refreshProductCard(card, product) {
+  function refreshProductCard(card, product, resetPhoto = false) {
     const choice = choiceFor(product);
     const variant =
       product.variants.find((entry) => entry.id === choice.variantId) || product.variants[0];
@@ -574,11 +608,7 @@
     const totalEl = $('[data-add-total]', card);
 
     if (priceEl) priceEl.textContent = money(variant.price);
-    const photoEl = $('.product-photo', card);
-    const nextPhoto = photoFor(product, variant);
-    if (photoEl && nextPhoto && photoEl.getAttribute('src') !== nextPhoto) {
-      photoEl.setAttribute('src', nextPhoto);
-    }
+    if (resetPhoto) showCardPhoto(card, product, variant, 0);
     if (qtyEl) qtyEl.textContent = String(choice.qty);
     if (totalEl) totalEl.textContent = money(variant.price * choice.qty);
     $$('.variant', card).forEach((button) => {
@@ -2032,7 +2062,16 @@
       const variantButton = event.target.closest('[data-variant]');
       if (variantButton) {
         choice.variantId = variantButton.dataset.variant;
-        refreshProductCard(card, product);
+        refreshProductCard(card, product, true);
+        return;
+      }
+
+      const photoStep = event.target.closest('[data-photo-step]');
+      if (photoStep) {
+        const variant =
+          product.variants.find((entry) => entry.id === choice.variantId) || product.variants[0];
+        const current = Number($('.card-art', card)?.dataset.photoIndex || 0);
+        showCardPhoto(card, product, variant, current + Number(photoStep.dataset.photoStep));
         return;
       }
 

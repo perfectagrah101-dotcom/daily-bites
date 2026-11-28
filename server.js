@@ -6,6 +6,7 @@ const crypto = require('node:crypto');
 const { createApp } = require('./lib/app');
 const { createFileStore } = require('./lib/store');
 const { createFilePriceStore } = require('./lib/prices');
+const { createPhotoService } = require('./lib/photos');
 
 const PORT = Number(process.env.PORT) || 3000;
 // Locally the shop only listens on this computer. On a host such as Render
@@ -26,6 +27,11 @@ const store = createFileStore(DB_FILE);
 const priceStore = createFilePriceStore(
   process.env.PRICES_FILE || path.join(path.dirname(DB_FILE), 'prices.json')
 );
+// Photos uploaded on the admin page, also next to the orders file.
+const photos = createPhotoService({
+  file: path.join(path.dirname(DB_FILE), 'photos.json'),
+  uploadsDir: process.env.UPLOADS_DIR || path.join(path.dirname(DB_FILE), 'uploads'),
+});
 
 const app = createApp({
   store,
@@ -34,6 +40,7 @@ const app = createApp({
   trustProxy: process.env.TRUST_PROXY === '1',
   adminPassword: process.env.ADMIN_PASSWORD || '',
   priceStore,
+  photos,
 });
 
 const server = http.createServer(app);

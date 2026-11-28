@@ -30,6 +30,7 @@
     <nav class="a-switch" id="view-switch" aria-label="Admin sections" hidden>
       <button type="button" class="a-switch-btn is-active" data-view="orders" aria-current="page">Orders</button>
       <button type="button" class="a-switch-btn" data-view="prices">Prices</button>
+      <button type="button" class="a-switch-btn" data-view="photos">Photos</button>
     </nav>
 
     <section class="a-panel a-narrow" id="view-disabled" hidden>
@@ -87,6 +88,16 @@
           </div>
         </div>
       </form>
+    </section>
+
+    <section id="view-photos" hidden>
+      <div class="a-titlebar">
+        <h1>Photos</h1>
+        <p class="a-muted">Replace a photo or add more. The first photo is the one customers see first. Changes show in the shop straight away.</p>
+      </div>
+      <p class="a-error" id="photos-error" role="alert"></p>
+      <div id="photos"><p class="a-loading">Loading photos…</p></div>
+      <input type="file" id="photo-file" accept="image/*" hidden>
     </section>
   </main>
 

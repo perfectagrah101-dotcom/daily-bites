@@ -3756,57 +3756,85 @@ input[type='range'] {
   }
 }
 
-/* ---------- WhatsApp chat button ---------- */
+/* ---------- call and WhatsApp buttons ---------- */
 
 .wa-float,
 .call-float {
   position: fixed;
-  right: 20px;
-  bottom: calc(20px + env(safe-area-inset-bottom));
+  right: 22px;
+  bottom: calc(22px + env(safe-area-inset-bottom));
   z-index: 65;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 56px;
-  padding: 0 20px 0 16px;
-  border-radius: 999px;
-  background: #25d366;
-  color: #08331a;
-  font-weight: 800;
-  font-size: 0.92rem;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  color: #fff;
   text-decoration: none;
-  box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.55);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.18),
+    0 10px 24px -8px rgba(0, 0, 0, 0.45);
   transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
 
-.wa-float .icon,
-.call-float .icon {
-  width: 28px;
-  height: 28px;
+.wa-float {
+  background: #25d366;
+}
+
+.wa-float .icon {
+  width: 32px;
+  height: 32px;
 }
 
 /* Call button sits just above the WhatsApp button. */
 .call-float {
-  bottom: calc(88px + env(safe-area-inset-bottom));
+  bottom: calc(92px + env(safe-area-inset-bottom));
   background: var(--color-order);
-  color: var(--color-on-order);
 }
 
 .call-float .icon {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
 }
 
 .wa-float:hover,
 .call-float:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 18px 34px -12px rgba(0, 0, 0, 0.6);
+  transform: scale(1.06);
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.2),
+    0 14px 28px -8px rgba(0, 0, 0, 0.5);
 }
 
 .wa-float:focus-visible,
 .call-float:focus-visible {
   outline: 3px solid var(--color-outline);
   outline-offset: 3px;
+}
+
+/* Label that slides out to the left on hover (computers). */
+.wa-float-label {
+  position: absolute;
+  right: calc(100% + 12px);
+  top: 50%;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: var(--color-dark);
+  color: var(--color-on-dark);
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(6px, -50%);
+  pointer-events: none;
+  transition: opacity 0.18s var(--ease), transform 0.18s var(--ease);
+}
+
+.wa-float:hover .wa-float-label,
+.wa-float:focus-visible .wa-float-label,
+.call-float:hover .wa-float-label,
+.call-float:focus-visible .wa-float-label {
+  opacity: 1;
+  transform: translate(0, -50%);
 }
 
 /* Keep checkout free of distractions. */
@@ -4298,26 +4326,29 @@ a.back-link {
     display: block;
   }
 
-  /* Round, icon-only buttons on phones, lifted above the basket bar. */
+  /* Slightly smaller on phones, lifted above the basket bar. */
   .wa-float,
   .call-float {
     right: 16px;
-    width: 56px;
-    padding: 0;
-    justify-content: center;
+    width: 54px;
+    height: 54px;
+  }
+
+  .wa-float {
+    bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+
+  .wa-float .icon {
+    width: 30px;
+    height: 30px;
   }
 
   .wa-float-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
+    display: none;
   }
 
   .call-float {
-    bottom: calc(86px + env(safe-area-inset-bottom));
+    bottom: calc(84px + env(safe-area-inset-bottom));
   }
 
   .mobile-bar:not([hidden]) ~ .wa-float {
@@ -4325,7 +4356,7 @@ a.back-link {
   }
 
   .mobile-bar:not([hidden]) ~ .call-float {
-    bottom: calc(152px + env(safe-area-inset-bottom));
+    bottom: calc(150px + env(safe-area-inset-bottom));
   }
 
   body {

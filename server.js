@@ -5,6 +5,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { createApp } = require('./lib/app');
 const { createFileStore } = require('./lib/store');
+const { createFilePriceStore } = require('./lib/prices');
 
 const PORT = Number(process.env.PORT) || 3000;
 // Locally the shop only listens on this computer. On a host such as Render
@@ -19,8 +20,11 @@ if (!secret) {
   );
 }
 
-const store = createFileStore(
-  process.env.DB_FILE || path.join(__dirname, 'data', 'orders.jsonl')
+const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data', 'orders.jsonl');
+const store = createFileStore(DB_FILE);
+// Prices changed on the admin page are kept next to the orders file.
+const priceStore = createFilePriceStore(
+  process.env.PRICES_FILE || path.join(path.dirname(DB_FILE), 'prices.json')
 );
 
 const app = createApp({
@@ -29,6 +33,7 @@ const app = createApp({
   publicUrl: process.env.PUBLIC_URL || '',
   trustProxy: process.env.TRUST_PROXY === '1',
   adminPassword: process.env.ADMIN_PASSWORD || '',
+  priceStore,
 });
 
 const server = http.createServer(app);

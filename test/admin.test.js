@@ -154,3 +154,97 @@ test('updates survive a restart of the file store', async (t) => {
   assert.equal(second.size, 1);
   assert.equal(second.get('BSN-AAAAAAAA').status, 'delivered');
 });
+
+test('owner can change prices; shop and orders use them', async (t) => {
+  const { server, base } = await startServer({ adminPassword: PASSWORD });
+  t.after(() => close(server));
+
+  const put = (cookie, changes, headers = {}) =>
+    fetch(`${base}/api/admin/prices`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', ...(cookie ? { Cookie: cookie } : {}), ...headers },
+      body: JSON.stringify({ changes }),
+    });
+
+  assert.equal((await fetch(`${base}/api/admin/prices`)).status, 401);
+  assert.equal((await put('', [{ kind: 'product', productId: 'combo-1', variantId: 'combo', price: 1 }])).status, 401);
+
+  const { cookie } = await login(base);
+  const list = await (await fetch(`${base}/api/admin/prices`, { headers: { Cookie: cookie } })).json();
+  const chips = list.products.find((p) => p.id === 'plantain-chips');
+  assert.deepEqual(
+    chips.variants.find((v) => v.id === 'medium'),
+    { id: 'medium', label: 'Medium pack', price: 2500, standardPrice: 2500 }
+  );
+  assert.ok(list.catering.length > 0 && list.delivery.length > 0);
+
+  // Bad input is rejected and nothing is saved.
+  for (const bad of [
+    [{ kind: 'product', productId: 'plantain-chips', variantId: 'medium', price: 0 }],
+    [{ kind: 'product', productId: 'plantain-chips', variantId: 'medium', price: 12.5 }],
+    [{ kind: 'product', productId: 'plantain-chips', variantId: 'medium', price: '3000' }],
+    [{ kind: 'product', productId: 'nope', variantId: 'medium', price: 3000 }],
+    [{ kind: 'delivery', zoneId: 'tema', price: -1 }],
+    [{ kind: 'product', productId: '__proto__', variantId: 'x', price: 3000 }],
+    [],
+  ]) {
+    assert.equal((await put(cookie, bad)).status, 400, JSON.stringify(bad));
+  }
+
+  const crossSite = await put(cookie, [{ kind: 'product', productId: 'combo-1', variantId: 'combo', price: 100 }], {
+    Origin: 'https://evil.example',
+  });
+  assert.equal(crossSite.status, 403);
+
+  const saved = await put(cookie, [
+    { kind: 'product', productId: 'plantain-chips', variantId: 'medium', price: 3000 },
+    { kind: 'catering', packageId: 'gathering', price: 2700 },
+    { kind: 'delivery', zoneId: 'tema', price: 0 },
+  ]);
+  assert.equal(saved.status, 200);
+  const after = await saved.json();
+  const medium = after.products.find((p) => p.id === 'plantain-chips').variants.find((v) => v.id === 'medium');
+  assert.equal(medium.price, 3000);
+  assert.equal(medium.standardPrice, 2500);
+  assert.equal(after.delivery.find((z) => z.id === 'tema').price, 0);
+
+  const catalog = await (await fetch(`${base}/api/catalog`)).json();
+  assert.equal(
+    catalog.products.find((p) => p.id === 'plantain-chips').variants.find((v) => v.id === 'medium').price,
+    3000
+  );
+  assert.equal(catalog.catering.packages.find((p) => p.id === 'gathering').pricePerGuest, 2700);
+  assert.equal(catalog.delivery.zones.find((z) => z.id === 'tema').fee, 0);
+
+  // 2 × GH₵30 chips, free Tema delivery.
+  const placed = await (await fetch(`${base}/api/orders`, json(ORDER))).json();
+  assert.equal(placed.order.totals.subtotal, 6000);
+  assert.equal(placed.order.totals.deliveryFee, 0);
+  assert.equal(placed.order.totals.total, 6000);
+
+  // Setting a price back to standard clears the change.
+  const reset = await (
+    await put(cookie, [{ kind: 'product', productId: 'plantain-chips', variantId: 'medium', price: null }])
+  ).json();
+  assert.equal(reset.products.find((p) => p.id === 'plantain-chips').variants.find((v) => v.id === 'medium').price, 2500);
+});
+
+test('price changes survive a restart', async (t) => {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  const { createFilePriceStore, applyChanges } = require('../lib/prices');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dbs-prices-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'prices.json');
+
+  const first = createFilePriceStore(file);
+  const { overrides } = applyChanges(first.get(), [{ kind: 'product', productId: 'combo-mega', variantId: 'combo', price: 8000 }]);
+  await first.set(overrides);
+
+  const second = createFilePriceStore(file);
+  assert.deepEqual(second.get().products, { 'combo-mega': { combo: 8000 } });
+
+  fs.writeFileSync(file, '{ not json');
+  assert.deepEqual(createFilePriceStore(file).get().products, {});
+});

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Orders — The Daily Bites &amp; Sips admin</title>
+  <title>Admin — The Daily Bites &amp; Sips</title>
   <meta name="theme-color" content="#3A0508">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,6 +26,11 @@
 
   <main class="a-wrap a-main">
     <p class="a-loading" id="boot">Loading…</p>
+
+    <nav class="a-switch" id="view-switch" aria-label="Admin sections" hidden>
+      <button type="button" class="a-switch-btn is-active" data-view="orders" aria-current="page">Orders</button>
+      <button type="button" class="a-switch-btn" data-view="prices">Prices</button>
+    </nav>
 
     <section class="a-panel a-narrow" id="view-disabled" hidden>
       <h1>The admin page is switched off</h1>
@@ -64,6 +69,24 @@
 
       <p class="a-error" id="orders-error" role="alert"></p>
       <div class="a-orders" id="orders"></div>
+    </section>
+
+    <section id="view-prices" hidden>
+      <div class="a-titlebar">
+        <h1>Prices</h1>
+        <p class="a-muted">Type a new price, then press <strong>Save prices</strong>. The shop and checkout use it straight away.</p>
+      </div>
+      <p class="a-error" id="prices-error" role="alert"></p>
+      <form id="prices-form" novalidate>
+        <div id="prices"><p class="a-loading">Loading prices…</p></div>
+        <div class="a-savebar" id="savebar">
+          <p id="save-status" aria-live="polite">No changes yet</p>
+          <div class="a-savebar-actions">
+            <button type="button" class="a-btn a-btn--quiet" id="prices-undo" hidden>Undo</button>
+            <button type="submit" class="a-btn a-btn--primary" id="prices-save" disabled>Save prices</button>
+          </div>
+        </div>
+      </form>
     </section>
   </main>
 

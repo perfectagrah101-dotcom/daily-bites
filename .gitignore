@@ -2,3 +2,4 @@ node_modules/
 data/*.jsonl
 .env
 .DS_Store
+data/prices.json

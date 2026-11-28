@@ -14,7 +14,7 @@
   const ACTIVE = ['confirmed', 'preparing', 'out_for_delivery'];
   const REFRESH_MS = 30_000;
 
-  const state = { orders: [], filter: 'active', query: '', seen: new Set(), firstLoad: true, timer: 0 };
+  const state = { orders: [], filter: 'active', query: '', seen: new Set(), firstLoad: true, timer: 0, view: '', prices: null };
 
   const esc = (value) =>
     String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -76,8 +76,17 @@
 
   function show(view) {
     $('#boot').hidden = true;
-    for (const name of ['disabled', 'login', 'orders']) $(`#view-${name}`).hidden = name !== view;
-    $('#header-actions').hidden = view !== 'orders';
+    state.view = view;
+    for (const name of ['disabled', 'login', 'orders', 'prices']) $(`#view-${name}`).hidden = name !== view;
+    const signedIn = view === 'orders' || view === 'prices';
+    $('#header-actions').hidden = !signedIn;
+    $('#view-switch').hidden = !signedIn;
+    $$('.a-switch-btn').forEach((btn) => {
+      const active = btn.dataset.view === view;
+      btn.classList.toggle('is-active', active);
+      if (active) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
+    });
     clearInterval(state.timer);
     if (view === 'orders') {
       loadOrders({ quiet: true });
@@ -85,6 +94,7 @@
         if (!document.hidden) loadOrders({ quiet: true });
       }, REFRESH_MS);
     }
+    if (view === 'prices') loadPrices();
     if (view === 'login') setTimeout(() => $('#password').focus(), 30);
   }
 
@@ -217,7 +227,7 @@
       tab.setAttribute('aria-pressed', String(active));
     });
     const waiting = state.orders.filter((o) => o.status === 'confirmed').length;
-    document.title = `${waiting ? `(${waiting}) ` : ''}Orders — The Daily Bites & Sips admin`;
+    document.title = `${waiting ? `(${waiting}) ` : ''}Admin — The Daily Bites & Sips`;
   }
 
   async function loadOrders({ quiet = false } = {}) {
@@ -257,6 +267,215 @@
     }
   }
 
+  /* ---------- prices ---------- */
+
+  // "25", "25.5", "GH₵1,200.00" → pesewas; null if it is not a price.
+  function parseCedis(text) {
+    const cleaned = String(text || '').replace(/gh₵|ghs|₵|,|\s/gi, '');
+    if (!/^\d{1,6}(\.\d{1,2})?$/.test(cleaned)) return null;
+    return Math.round(Number(cleaned) * 100);
+  }
+
+  const cedisInput = (pesewas) => {
+    const value = Number(pesewas) / 100;
+    return Number.isInteger(value) ? String(value) : value.toFixed(2);
+  };
+
+  function priceField({ kind, ids, label, price, standardPrice, allowZero = false, name }) {
+    const data = Object.entries(ids).map(([key, value]) => `data-${key}="${esc(value)}"`).join(' ');
+    const id = `price-${kind}-${Object.values(ids).join('-')}`;
+    return `
+      <label class="a-price-field" for="${esc(id)}">
+        <span>${esc(label)}</span>
+        <span class="a-money"><b aria-hidden="true">GH₵</b>
+          <input id="${esc(id)}" type="text" inputmode="decimal" autocomplete="off"
+            value="${esc(cedisInput(price))}" data-kind="${kind}" ${data}
+            data-saved="${price}" data-standard="${standardPrice}" ${allowZero ? 'data-allow-zero="1"' : ''}
+            aria-label="${esc(`${name} ${label} price in cedis`)}">
+        </span>
+        <span class="a-price-note" data-note></span>
+      </label>`;
+  }
+
+  function renderPrices() {
+    const data = state.prices;
+    const groups = data.categories.map((category) => {
+      const items = data.products.filter((product) => product.category === category.id);
+      if (!items.length) return '';
+      return `
+        <section class="a-price-group">
+          <h2>${esc(category.label)}</h2>
+          ${items.map((product) => `
+            <div class="a-price-row">
+              ${product.photo ? `<img class="a-price-thumb" src="${esc(product.photo)}" alt="" width="52" height="52" loading="lazy">` : '<span class="a-price-thumb"></span>'}
+              <p class="a-price-name">${esc(product.name)}</p>
+              <div class="a-price-fields">
+                ${product.variants.map((variant) => priceField({
+                  kind: 'product',
+                  ids: { product: product.id, variant: variant.id },
+                  label: variant.label,
+                  price: variant.price,
+                  standardPrice: variant.standardPrice,
+                  name: product.name,
+                })).join('')}
+              </div>
+            </div>`).join('')}
+        </section>`;
+    });
+
+    groups.push(`
+      <section class="a-price-group">
+        <h2>Catering</h2>
+        <p>Price per guest. Big-group discounts are taken off automatically.</p>
+        ${data.catering.map((pack) => `
+          <div class="a-price-row a-price-row--plain">
+            <p class="a-price-name">${esc(pack.name)}<small>${esc(`${pack.minGuests}–${pack.maxGuests} guests`)}</small></p>
+            <div class="a-price-fields">
+              ${priceField({ kind: 'catering', ids: { package: pack.id }, label: 'Per guest', price: pack.price, standardPrice: pack.standardPrice, name: pack.name })}
+            </div>
+          </div>`).join('')}
+      </section>`);
+
+    groups.push(`
+      <section class="a-price-group">
+        <h2>Delivery fees</h2>
+        <p>Use 0 for free. Orders over GH₵200 still get free delivery.</p>
+        ${data.delivery.map((zone) => `
+          <div class="a-price-row a-price-row--plain">
+            <p class="a-price-name">${esc(zone.label)}</p>
+            <div class="a-price-fields">
+              ${priceField({ kind: 'delivery', ids: { zone: zone.id }, label: 'Fee', price: zone.price, standardPrice: zone.standardPrice, allowZero: true, name: zone.label })}
+            </div>
+          </div>`).join('')}
+      </section>`);
+
+    $('#prices').innerHTML = groups.join('');
+    $$('#prices input').forEach(checkField);
+    updateSavebar();
+  }
+
+  function checkField(input) {
+    const field = input.closest('.a-price-field');
+    const note = $('[data-note]', field);
+    const value = parseCedis(input.value);
+    const saved = Number(input.dataset.saved);
+    const standard = Number(input.dataset.standard);
+    const allowZero = input.dataset.allowZero === '1';
+    const invalid = value === null || (!allowZero && value < 1) || value > 10_000_000;
+
+    field.classList.toggle('is-invalid', invalid);
+    field.classList.toggle('is-changed', !invalid && value !== saved);
+    input.setAttribute('aria-invalid', String(invalid));
+
+    if (invalid) {
+      note.textContent = input.value.trim() ? 'Type a price like 25 or 25.50' : 'Price needed';
+    } else if (value !== saved) {
+      note.textContent = `Was ${money(saved)}`;
+    } else if (saved !== standard) {
+      note.innerHTML = `Standard ${esc(money(standard))} · <button type="button" data-reset>Use standard</button>`;
+    } else {
+      note.textContent = '';
+    }
+    return { invalid, changed: !invalid && value !== saved, value };
+  }
+
+  function pendingChanges() {
+    const changes = [];
+    let invalid = 0;
+    for (const input of $$('#prices input')) {
+      const result = checkField(input);
+      if (result.invalid) invalid += 1;
+      if (!result.changed) continue;
+      const change = { kind: input.dataset.kind, price: result.value };
+      if (change.kind === 'product') Object.assign(change, { productId: input.dataset.product, variantId: input.dataset.variant });
+      if (change.kind === 'catering') change.packageId = input.dataset.package;
+      if (change.kind === 'delivery') change.zoneId = input.dataset.zone;
+      changes.push(change);
+    }
+    return { changes, invalid };
+  }
+
+  function updateSavebar() {
+    const { changes, invalid } = pendingChanges();
+    const bar = $('#savebar');
+    bar.classList.toggle('has-changes', changes.length > 0);
+    $('#prices-save').disabled = changes.length === 0 || invalid > 0;
+    $('#prices-undo').hidden = changes.length === 0 && invalid === 0;
+    $('#save-status').textContent = invalid
+      ? `Fix ${invalid} price${invalid > 1 ? 's' : ''} before saving`
+      : changes.length
+        ? `${changes.length} unsaved change${changes.length > 1 ? 's' : ''}`
+        : 'All prices saved';
+  }
+
+  const hasUnsavedPrices = () => state.view === 'prices' && state.prices && pendingChanges().changes.length > 0;
+
+  async function loadPrices() {
+    $('#prices-error').textContent = '';
+    try {
+      state.prices = await api('/api/admin/prices');
+      renderPrices();
+    } catch (error) {
+      if (error.message === 'signed_out') return;
+      $('#prices').innerHTML = '';
+      $('#prices-error').textContent = 'Could not load prices. Check your connection and press Refresh.';
+    }
+  }
+
+  async function savePrices() {
+    const { changes, invalid } = pendingChanges();
+    if (invalid || !changes.length) return;
+    const button = $('#prices-save');
+    button.disabled = true;
+    button.textContent = 'Saving…';
+    try {
+      state.prices = await api('/api/admin/prices', { method: 'PUT', body: JSON.stringify({ changes }) });
+      renderPrices();
+      toast(`Saved ${changes.length} price${changes.length > 1 ? 's' : ''}. The shop is updated.`);
+    } catch (error) {
+      if (error.message === 'signed_out') return;
+      toast(error.message || 'Could not save prices.', 'error');
+      updateSavebar();
+    } finally {
+      button.textContent = 'Save prices';
+    }
+  }
+
+  $('#prices').addEventListener('input', (event) => {
+    if (event.target.matches('input')) updateSavebar();
+  });
+
+  $('#prices').addEventListener('click', (event) => {
+    const reset = event.target.closest('[data-reset]');
+    if (!reset) return;
+    event.preventDefault();
+    const input = $('input', reset.closest('.a-price-field'));
+    input.value = cedisInput(input.dataset.standard);
+    updateSavebar();
+    input.focus();
+  });
+
+  $('#prices-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    savePrices();
+  });
+
+  $('#prices-undo').addEventListener('click', () => {
+    renderPrices();
+    toast('Changes undone');
+  });
+
+  $('#view-switch').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-view]');
+    if (!button || button.dataset.view === state.view) return;
+    if (hasUnsavedPrices() && !window.confirm('You have prices that are not saved. Leave without saving?')) return;
+    show(button.dataset.view);
+  });
+
+  window.addEventListener('beforeunload', (event) => {
+    if (hasUnsavedPrices()) event.preventDefault();
+  });
+
   /* ---------- events ---------- */
 
   $('#login-form').addEventListener('submit', async (event) => {
@@ -291,11 +510,19 @@
       // Signing out locally is enough if the request fails.
     }
     state.orders = [];
+    state.prices = null;
     state.seen.clear();
     show('login');
   });
 
-  $('#refresh').addEventListener('click', () => loadOrders());
+  $('#refresh').addEventListener('click', () => {
+    if (state.view === 'prices') {
+      if (hasUnsavedPrices() && !window.confirm('Refreshing will undo prices you have not saved. Continue?')) return;
+      loadPrices();
+    } else {
+      loadOrders();
+    }
+  });
 
   document.addEventListener('click', (event) => {
     const tab = event.target.closest('.a-tab');
@@ -324,7 +551,7 @@
   });
 
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && !$('#view-orders').hidden) loadOrders({ quiet: true });
+    if (!document.hidden && state.view === 'orders') loadOrders({ quiet: true });
   });
 
   /* ---------- boot ---------- */

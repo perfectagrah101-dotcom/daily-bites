@@ -30,6 +30,10 @@
     })}`;
   };
 
+  // GH₵25 for whole cedis, GH₵25.50 otherwise (used for short menu prices).
+  const shortMoney = (pesewas) =>
+    Number(pesewas) % 100 === 0 ? `GH₵${(Number(pesewas) / 100).toLocaleString('en-GH')}` : money(pesewas);
+
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const NAME_RE = /^[\p{L}\p{M}][\p{L}\p{M}'’ .-]*$/u;
   const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -1959,6 +1963,21 @@
     if (els.checkoutGrid) els.checkoutGrid.hidden = empty;
   }
 
+  // Prices written into page copy (e.g. the home page combo list) follow
+  // the live catalogue, so changes made on the admin page show everywhere.
+  function renderMenuPrices() {
+    document.querySelectorAll('[data-price-of]').forEach((el) => {
+      const product = getProduct(el.dataset.priceOf);
+      if (product && product.variants[0]) el.textContent = shortMoney(product.variants[0].price);
+    });
+    document.querySelectorAll('[data-price-from]').forEach((el) => {
+      const prices = catalogProducts()
+        .filter((product) => product.category === el.dataset.priceFrom)
+        .flatMap((product) => product.variants.map((variant) => variant.price));
+      if (prices.length) el.textContent = shortMoney(Math.min(...prices));
+    });
+  }
+
   async function loadCatalog() {
     renderSkeletons();
     if (els.catalogError) els.catalogError.hidden = true;
@@ -1982,6 +2001,7 @@
       updateBuilder(true);
       renderProducts();
       renderArtSlots();
+      renderMenuPrices();
       renderCart();
       if (els.checkoutView && !els.checkoutView.hidden) renderCheckoutSummary();
       if (isPage('checkout')) syncCheckoutPage();

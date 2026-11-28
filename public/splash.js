@@ -1,13 +1,19 @@
-// Shows the logo full-screen once per visit (the splash screen), then
-// fades into the page. Loaded in <head> so it runs before the first paint.
+// Shows the logo full-screen (the splash screen) when someone opens the
+// site and every time they refresh a page, then fades into the page.
+// Clicking from page to page inside the site skips it.
+// Loaded in <head> so it runs before the first paint.
 (function () {
   var root = document.documentElement;
+  var navigation = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || null;
+  var reloaded = navigation ? navigation.type === 'reload' : performance.navigation && performance.navigation.type === 1;
+  var seen = false;
   try {
-    if (sessionStorage.getItem('dbs.splash')) return;
+    seen = Boolean(sessionStorage.getItem('dbs.splash'));
     sessionStorage.setItem('dbs.splash', '1');
   } catch (error) {
-    return; // Storage blocked: skip the splash rather than show it on every page.
+    seen = false;
   }
+  if (seen && !reloaded) return;
   root.classList.add('splash-on');
 
   function done() {

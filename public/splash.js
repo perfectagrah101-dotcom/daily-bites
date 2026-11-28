@@ -20,7 +20,7 @@
     root.classList.remove('splash-on');
   }
   // CSS fades it out by itself; this tidies up and lets a tap skip it.
-  setTimeout(done, 2600);
+  setTimeout(done, 3200);
   document.addEventListener('DOMContentLoaded', function () {
     var splash = document.querySelector('.splash');
     if (!splash) return done();

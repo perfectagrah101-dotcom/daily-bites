@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="preload" as="image" href="/img/logo-badge-512.webp" type="image/webp">
-  <script src="/splash.js?v=2"></script>
+  <script src="/splash.js?v=3"></script>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="The Daily Bites &amp; Sips">
   <meta property="og:title" content="{{title}}">
@@ -20,10 +20,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Karla:wght@300;400;500;600;700&display=swap">
-  <link rel="stylesheet" href="/styles.css?v=15">
+  <link rel="stylesheet" href="/styles.css?v=16">
 </head>
 <body data-page="{{page}}">
-  <div class="splash" aria-hidden="true"><img src="/img/logo-badge-512.webp" width="512" height="512" alt=""></div>
+  <div class="splash" aria-hidden="true">
+    <div class="splash-logo">
+      <span class="splash-ring"></span>
+      <span class="splash-ring splash-ring--late"></span>
+      <img src="/img/logo-badge-512.webp" width="512" height="512" alt="">
+    </div>
+    <p class="splash-tagline">Tasty treats today, repeat tomorrow.</p>
+    <span class="splash-bar"><span></span></span>
+  </div>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true" focusable="false">

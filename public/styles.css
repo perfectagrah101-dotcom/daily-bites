@@ -786,7 +786,10 @@ address {
   }
 }
 
-/* ---------- splash screen (logo, once per visit; see splash.js) ---------- */
+/* ---------- splash screen (logo; see splash.js) ----------
+   0.0s logo spins and pops in      0.5s gold rings ripple out
+   0.7s tagline slides up           0.2–2.0s loading bar fills
+   2.1s logo zooms away while the screen fades into the page (2.8s) */
 .splash {
   display: none;
 }
@@ -795,33 +798,138 @@ address {
   position: fixed;
   inset: 0;
   z-index: 10000;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(22px, 4vh, 34px);
+  padding: 24px;
   background:
-    radial-gradient(60vmax 60vmax at 50% 45%, rgba(232, 175, 106, 0.18), transparent 70%),
+    radial-gradient(60vmax 60vmax at 50% 42%, rgba(232, 175, 106, 0.2), transparent 70%),
     var(--color-dark);
   cursor: pointer;
-  animation: splash-out 0.55s ease 1.7s forwards;
+  animation: splash-out 0.65s ease 2.1s forwards;
 }
 
-.splash img {
-  width: min(62vw, 46vh, 320px);
-  height: auto;
+.splash-logo {
+  position: relative;
+  width: min(62vw, 44vh, 320px);
+  aspect-ratio: 1;
+}
+
+.splash-logo img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   box-shadow:
     0 0 0 3px var(--color-primary),
     0 30px 80px -20px rgba(0, 0, 0, 0.8);
-  animation: splash-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation:
+    splash-pop 0.9s cubic-bezier(0.2, 0.9, 0.25, 1.15) both,
+    splash-breathe 1.3s ease-in-out 0.9s both,
+    splash-away 0.65s cubic-bezier(0.5, 0, 0.75, 0) 2.1s forwards;
 }
 
-@keyframes splash-in {
+.splash-ring {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--color-primary);
+  border-radius: 50%;
+  opacity: 0;
+  animation: splash-ripple 1.5s cubic-bezier(0.2, 0.6, 0.35, 1) 0.5s both;
+}
+
+.splash-ring--late {
+  animation-delay: 0.95s;
+}
+
+.splash-tagline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.05rem, 4.4vw, 1.4rem);
+  color: var(--color-primary);
+  text-align: center;
+  animation: splash-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.7s both;
+}
+
+.splash-bar {
+  display: block;
+  width: min(46vw, 180px);
+  height: 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(253, 250, 240, 0.16);
+  animation: splash-rise 0.5s ease 0.2s both;
+}
+
+.splash-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-primary);
+  transform-origin: left;
+  animation: splash-fill 1.8s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both;
+}
+
+@keyframes splash-pop {
   from {
     opacity: 0;
-    transform: scale(0.82);
+    transform: scale(0.55) rotate(-160deg);
   }
   to {
     opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes splash-breathe {
+  0%,
+  100% {
     transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes splash-away {
+  to {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes splash-ripple {
+  0% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+
+@keyframes splash-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes splash-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
   }
 }
 
@@ -832,13 +940,21 @@ address {
   }
 }
 
+/* People who turn off motion get a calm fade instead. */
 @media (prefers-reduced-motion: reduce) {
   .splash-on .splash {
-    animation-delay: 1.2s;
+    animation-delay: 1.4s;
   }
 
-  .splash img {
+  .splash-logo img,
+  .splash-tagline,
+  .splash-bar,
+  .splash-bar span {
     animation: none;
+  }
+
+  .splash-ring {
+    display: none;
   }
 }
 

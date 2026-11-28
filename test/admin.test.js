@@ -248,3 +248,24 @@ test('price changes survive a restart', async (t) => {
   fs.writeFileSync(file, '{ not json');
   assert.deepEqual(createFilePriceStore(file).get().products, {});
 });
+
+test('scripts and styles are re-checked so new deploys show at once', async (t) => {
+  const { server, base } = await startServer();
+  t.after(() => close(server));
+
+  for (const file of ['/app.js', '/styles.css', '/admin/admin.js', '/admin/admin.css']) {
+    const first = await fetch(`${base}${file}`);
+    assert.equal(first.status, 200, file);
+    assert.equal(first.headers.get('cache-control'), 'no-cache', file);
+    const etag = first.headers.get('etag');
+    assert.ok(etag, file);
+    await first.arrayBuffer();
+    const again = await fetch(`${base}${file}`, { headers: { 'If-None-Match': etag } });
+    assert.equal(again.status, 304, file);
+  }
+
+  const admin = await (await fetch(`${base}/admin/`)).text();
+  assert.match(admin, /admin\.js\?v=\d+/);
+  const home = await (await fetch(`${base}/`)).text();
+  assert.match(home, /app\.js\?v=\d+/);
+});

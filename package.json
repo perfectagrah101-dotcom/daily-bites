@@ -2,7 +2,7 @@
   "name": "bellas-pantry",
   "version": "1.0.0",
   "private": true,
-  "description": "The Daily Bites & Sips — small-batch plantain chips, Sobolo and drinks. Responsive storefront with catering and secure checkout.",
+  "description": "The Daily Bites & Sips \u2014 small-batch plantain chips, Sobolo and drinks. Responsive storefront with catering and secure checkout.",
   "main": "server.js",
   "type": "commonjs",
   "engines": {
@@ -10,7 +10,15 @@
   },
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js",
-    "test": "node --test test/*.test.js"
+    "dev": "node --env-file-if-exists=.env.local --watch server.js",
+    "test": "node --test test/*.test.js",
+    "start:db": "node --env-file-if-exists=.env.local server.js",
+    "db:migrate": "node --env-file-if-exists=.env.local lib/migrate.js",
+    "build": "node --check server.js && node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.8",
+    "@neon/env": "^2.1.11",
+    "pg": "^8.23.1"
   }
 }

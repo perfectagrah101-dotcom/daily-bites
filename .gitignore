@@ -5,3 +5,5 @@ data/*.jsonl
 data/prices.json
 data/photos.json
 data/uploads/
+.neon
+.env.local

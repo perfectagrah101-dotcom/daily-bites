@@ -4,7 +4,7 @@ services:
   - type: web
     name: daily-bites
     runtime: node
-    # Orders, prices and photos are kept in Supabase (see supabase/schema.sql),
+    # Orders, prices and photos are kept in Neon Postgres (db/migrations),
     # so the free plan's temporary disk is fine.
     plan: free
     region: frankfurt
@@ -20,11 +20,11 @@ services:
         value: "1"
       - key: APP_SECRET
         generateValue: true
-      # Supabase → Project Settings → API (or Data API): the Project URL and
-      # the service_role secret key. Keep the key secret.
-      - key: SUPABASE_URL
+      # Neon Postgres keeps orders, prices and photos. Pooled connection for
+      # the app; the direct one is used for schema migrations at startup.
+      - key: DATABASE_URL
         sync: false
-      - key: SUPABASE_SERVICE_ROLE_KEY
+      - key: DATABASE_URL_UNPOOLED
         sync: false
       # Set PUBLIC_URL to the site's https address once you know it,
       # e.g. https://daily-bites.onrender.com

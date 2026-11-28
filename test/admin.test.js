@@ -279,3 +279,14 @@ test('signed-in owner is told when storage is temporary', async (t) => {
   const inside = await (await fetch(`${base}/api/admin/session`, { headers: { Cookie: cookie } })).json();
   assert.equal(inside.temporaryStorage, true);
 });
+
+test('pages show the round logo and, with a public address, a share picture', () => {
+  const { createPages } = require('../lib/pages');
+  const withUrl = createPages({ publicUrl: 'https://shop.example' }).get('home').toString('utf8');
+  assert.match(withUrl, /<img class="brand-badge" src="\/img\/logo-badge\.webp"/);
+  assert.match(withUrl, /<meta property="og:image" content="https:\/\/shop\.example\/img\/logo-share\.jpg">/);
+  assert.match(withUrl, /<meta property="og:title" content="The Daily Bites/);
+  assert.match(withUrl, /<link rel="icon" href="\/img\/favicon-64\.png"/);
+  const withoutUrl = createPages({ publicUrl: '' }).get('home').toString('utf8');
+  assert.ok(!withoutUrl.includes('og:image'));
+});

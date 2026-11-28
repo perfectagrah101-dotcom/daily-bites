@@ -61,7 +61,8 @@ async function main() {
   const app = createApp({
     store,
     secret,
-    publicUrl: process.env.PUBLIC_URL || '',
+    // Render fills in RENDER_EXTERNAL_URL (the site's https address) by itself.
+    publicUrl: process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || '',
     trustProxy: process.env.TRUST_PROXY === '1',
     adminPassword: process.env.ADMIN_PASSWORD || '',
     priceStore,

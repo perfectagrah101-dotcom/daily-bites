@@ -751,13 +751,38 @@ address {
   height: 48px;
 }
 
+/* The round logo, shown next to the wordmark. */
+.brand-badge {
+  display: block;
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--color-primary);
+}
+
 .brand--footer .brand-logo {
   height: 58px;
 }
 
+.brand--footer .brand-badge {
+  width: 96px;
+  height: 96px;
+}
+
 @media (max-width: 600px) {
   .site-header .brand-logo {
-    height: 40px;
+    height: 36px;
+  }
+
+  .site-header .brand-badge {
+    width: 44px;
+    height: 44px;
+  }
+
+  .brand--footer .brand-badge {
+    width: 76px;
+    height: 76px;
   }
 }
 

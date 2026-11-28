@@ -291,8 +291,12 @@
     throw new Error('This photo type cannot be used. Please choose a JPG or PNG photo.');
   }
 
+  // Matches the shop: only original combo flyers sit on pink.
+  const frameClass = (product, url) =>
+    product.photoFit === 'contain' && !String(url).startsWith('/uploads/') ? ' a-photo-frame--contain' : '';
+
   function photoTile(product, photo, index, extra) {
-    const contain = product.photoFit === 'contain' ? ' a-photo-frame--contain' : '';
+    const contain = frameClass(product, photo.url);
     const canRemove = extra || product.photos.length > 1;
     return `
       <div class="a-photo">
@@ -309,7 +313,7 @@
   }
 
   function variantTile(product, variant) {
-    const contain = product.photoFit === 'contain' ? ' a-photo-frame--contain' : '';
+    const contain = frameClass(product, variant.photo);
     return `
       <div class="a-photo">
         <div class="a-photo-frame${contain}">

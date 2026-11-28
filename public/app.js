@@ -281,8 +281,12 @@
     return (variant && variant.photo) || product.photo || '';
   }
 
+  // Only the original combo flyers are shown whole on pink; photos the owner
+  // uploads (/uploads/...) always fill the frame like every other product.
+  const containsPhoto = (src, fit) => fit === 'contain' && !String(src).startsWith('/uploads/');
+
   function photoImg(src, alt, fit, eager) {
-    const fitClass = fit === 'contain' ? ' product-photo--contain' : '';
+    const fitClass = containsPhoto(src, fit) ? ' product-photo--contain' : '';
     return `<img class="product-photo${fitClass}" src="${esc(src)}" alt="${esc(alt)}" width="800" height="720" decoding="async"${eager ? '' : ' loading="lazy"'}>`;
   }
 
@@ -316,6 +320,7 @@
     const next = ((index % photos.length) + photos.length) % photos.length;
     art.dataset.photoIndex = String(next);
     if (img.getAttribute('src') !== photos[next]) img.setAttribute('src', photos[next]);
+    img.classList.toggle('product-photo--contain', containsPhoto(photos[next], product.photoFit));
     if (gallery) gallery.innerHTML = galleryNav(product, photos, next);
   }
 

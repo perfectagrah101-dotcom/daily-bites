@@ -3706,7 +3706,7 @@ input[type='range'] {
 .toast-region {
   position: fixed;
   right: 20px;
-  bottom: 20px;
+  bottom: 92px; /* above the WhatsApp button */
   z-index: 120;
   display: flex;
   flex-direction: column;
@@ -3754,6 +3754,48 @@ input[type='range'] {
     opacity: 1;
     transform: none;
   }
+}
+
+/* ---------- WhatsApp chat button ---------- */
+
+.wa-float {
+  position: fixed;
+  right: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 65;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 20px 0 16px;
+  border-radius: 999px;
+  background: #25d366;
+  color: #08331a;
+  font-weight: 800;
+  font-size: 0.92rem;
+  text-decoration: none;
+  box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.55);
+  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.wa-float .icon {
+  width: 28px;
+  height: 28px;
+}
+
+.wa-float:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 34px -12px rgba(0, 0, 0, 0.6);
+}
+
+.wa-float:focus-visible {
+  outline: 3px solid var(--color-outline);
+  outline-offset: 3px;
+}
+
+/* Keep checkout free of distractions. */
+body[data-page='checkout'] .wa-float {
+  display: none;
 }
 
 /* ---------- mobile bar ---------- */
@@ -4239,6 +4281,27 @@ a.back-link {
     display: block;
   }
 
+  /* Round, icon-only button on phones, lifted above the basket bar. */
+  .wa-float {
+    right: 16px;
+    width: 56px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .wa-float-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .mobile-bar:not([hidden]) ~ .wa-float {
+    bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+
   body {
     padding-bottom: calc(78px + env(safe-area-inset-bottom));
   }
@@ -4448,6 +4511,7 @@ a.back-link {
   .site-header,
   .site-footer,
   .mobile-bar,
+  .wa-float,
   .cart-layer,
   .dialog,
   .toast-region,

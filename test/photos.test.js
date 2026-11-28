@@ -143,3 +143,25 @@ test('photos survive a restart, and missing files fall back to the standard phot
   const third = createPhotoService(options);
   assert.deepEqual(third.get().products, {});
 });
+
+test('home page combo pictures follow the photos set on the admin page', async (t) => {
+  const { server, base, cookie } = await startServer();
+  t.after(() => close(server));
+
+  const home = async () => (await fetch(`${base}/`)).text();
+  let html = await home();
+  assert.ok(!html.includes('combo-menu.jpg'), 'old flyer is gone');
+  assert.ok(html.includes('data-photo-of="combo-mega" src="/img/products/combo-mega.jpg"'));
+
+  const uploaded = await fetch(`${base}/api/admin/photos/combo-mega?action=replace&index=0`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'image/jpeg', Cookie: cookie },
+    body: jpeg('mega'),
+  });
+  assert.equal(uploaded.status, 200);
+  const url = (await (await fetch(`${base}/api/catalog`)).json()).products.find((p) => p.id === 'combo-mega').photo;
+  assert.match(url, /^\/uploads\//);
+  html = await home();
+  assert.ok(html.includes(`data-photo-of="combo-mega" src="${url}"`));
+  assert.ok(html.includes('data-photo-of="combo-3" src="/img/products/combo-3.jpg"'));
+});

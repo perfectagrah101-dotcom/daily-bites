@@ -4406,10 +4406,6 @@ a.back-link {
   background: #d6487f;
 }
 
-.category-card--combos .category-art--photo img {
-  object-fit: contain;
-}
-
 @media (max-width: 1080px) {
   .category-grid--four {
     grid-template-columns: repeat(2, minmax(0, 1fr));

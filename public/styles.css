@@ -2096,6 +2096,143 @@ input[type='range'] {
   text-align: center;
 }
 
+/* events page: numbered steps */
+.event-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin-top: 22px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-on-dark);
+}
+
+.event-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.event-steps span,
+.event-step-title span {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-family: var(--font-body, inherit);
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.event-step-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 46px;
+  font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+  color: var(--color-on-dark);
+  scroll-margin-top: 96px;
+}
+
+.event-step-title + .package-grid {
+  margin-top: 20px;
+}
+
+.event-step-title--dark,
+.event-step-title--light {
+  margin-top: 0;
+}
+
+.event-step-title--dark {
+  color: var(--color-heading);
+}
+
+.event-step-title--dark span {
+  background: var(--color-order);
+  color: var(--color-on-order);
+}
+
+.event-step-title--light {
+  margin-bottom: 6px;
+  color: var(--color-on-dark);
+}
+
+.builder-picked {
+  margin-top: 10px;
+  font-size: 0.95rem;
+  color: var(--color-text-muted);
+}
+
+.builder-picked strong {
+  color: var(--color-text);
+}
+
+.builder-change {
+  margin-left: 6px;
+  font-weight: 700;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#catering-builder {
+  scroll-margin-top: 90px;
+}
+
+.guest-stepper {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 64px;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.guest-stepper input[type='number'] {
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepper-btn {
+  min-height: 48px;
+  border: 1.5px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.stepper-btn:hover {
+  border-color: var(--color-outline);
+}
+
+.stepper-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(232, 175, 106, 0.45);
+}
+
+.quote-help {
+  font-size: 0.85rem;
+  text-align: center;
+  color: rgba(253, 250, 240, 0.8);
+}
+
+.quote-help a {
+  font-weight: 700;
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* ---------- reviews ---------- */
 
 .reviews {

@@ -679,7 +679,7 @@
       state.catering.packageId = packs.find((pack) => pack.featured)?.id || packs[0].id;
     }
     els.packageGrid.innerHTML = packs.map(packageCard).join('');
-    els.cateringAdd.textContent = 'Add package to basket';
+    els.cateringAdd.textContent = 'Book this event';
   }
 
   function updateChrome() {
@@ -985,8 +985,8 @@
     });
 
     persistCart();
-    toast(`${pack.name} for ${state.catering.guests} guests added.`);
-    openCart();
+    // Straight on to contact details, venue and payment.
+    window.location.href = '/checkout';
   }
 
   /* ------------------------------------------------------------------
@@ -1029,13 +1029,13 @@
     if (els.builderSub) els.builderSub.textContent = pack.description;
     if (els.guestHint) els.guestHint.textContent = `${pack.minGuests}–${pack.maxGuests} guests`;
     if (els.quotePackage) els.quotePackage.textContent = pack.name;
-    if (els.quotePerGuest) els.quotePerGuest.textContent = `${money(pack.pricePerGuest)} / guest`;
+    if (els.quotePerGuest) els.quotePerGuest.textContent = money(pack.pricePerGuest);
     if (els.quoteGuests) els.quoteGuests.textContent = `${guests} guests`;
     if (els.quoteBase) els.quoteBase.textContent = money(quote.base);
     if (els.quoteTotal) els.quoteTotal.textContent = money(quote.total);
     if (els.quoteDiscount) els.quoteDiscount.textContent = `− ${money(quote.discount)}`;
     if (els.quoteDiscountLabel) {
-      els.quoteDiscountLabel.textContent = `Volume discount (${quote.percent}%)`;
+      els.quoteDiscountLabel.textContent = `Big group discount (${quote.percent}%)`;
     }
     if (els.quoteDiscountRow) els.quoteDiscountRow.hidden = quote.percent === 0;
 
@@ -1057,7 +1057,7 @@
       els.eventDate.max = latest;
     }
     if (els.leadNote) {
-      els.leadNote.textContent = `Order at least ${state.catalog.catering.leadDays} days ahead. We confirm every event by phone.`;
+      els.leadNote.textContent = `Book at least ${state.catalog.catering.leadDays} days before the event. We call you to confirm.`;
     }
 
     $$('.package').forEach((card) => {
@@ -2152,6 +2152,16 @@
 
     els.guestCount?.addEventListener('change', () => {
       updateBuilder(true);
+    });
+
+    $$('[data-guest-step]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const pack = getPackage(state.catering.packageId);
+        if (!pack) return;
+        const next = (Number(state.catering.guests) || pack.minGuests) + Number(button.dataset.guestStep);
+        state.catering.guests = Math.min(pack.maxGuests, Math.max(pack.minGuests, next));
+        updateBuilder(true);
+      });
     });
 
     els.eventDate?.addEventListener('input', () => {

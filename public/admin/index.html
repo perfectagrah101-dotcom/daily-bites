@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Karla:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="/admin/admin.css?v=4">
+  <link rel="stylesheet" href="/admin/admin.css?v=5">
 </head>
 <body>
   <header class="a-header">
@@ -29,6 +29,7 @@
 
     <nav class="a-switch" id="view-switch" aria-label="Admin sections" hidden>
       <button type="button" class="a-switch-btn is-active" data-view="orders" aria-current="page">Orders</button>
+      <button type="button" class="a-switch-btn" data-view="events">Events</button>
       <button type="button" class="a-switch-btn" data-view="prices">Prices</button>
       <button type="button" class="a-switch-btn" data-view="photos">Photos</button>
     </nav>
@@ -72,6 +73,28 @@
       <div class="a-orders" id="orders"></div>
     </section>
 
+    <section id="view-events" hidden>
+      <div class="a-titlebar">
+        <h1>Events</h1>
+        <p class="a-muted" id="events-updated" aria-live="polite"></p>
+      </div>
+      <p class="a-muted a-intro">Catering bookings from the Catering page, by event date.</p>
+
+      <div class="a-stats a-stats--four" id="event-stats"></div>
+
+      <div class="a-toolbar">
+        <div class="a-tabs" role="group" aria-label="Filter events">
+          <button type="button" class="a-tab is-active" data-event-filter="upcoming" aria-pressed="true">Upcoming</button>
+          <button type="button" class="a-tab" data-event-filter="past" aria-pressed="false">Past</button>
+          <button type="button" class="a-tab" data-event-filter="cancelled" aria-pressed="false">Cancelled</button>
+          <button type="button" class="a-tab" data-event-filter="all" aria-pressed="false">All</button>
+        </div>
+      </div>
+
+      <p class="a-error" id="events-error" role="alert"></p>
+      <div class="a-orders" id="events"></div>
+    </section>
+
     <section id="view-prices" hidden>
       <div class="a-titlebar">
         <h1>Prices</h1>
@@ -102,6 +125,6 @@
   </main>
 
   <div class="a-toast" id="toast" role="status" aria-live="polite" hidden></div>
-  <script src="/admin/admin.js?v=4" defer></script>
+  <script src="/admin/admin.js?v=5" defer></script>
 </body>
 </html>

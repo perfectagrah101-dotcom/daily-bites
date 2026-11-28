@@ -14,7 +14,7 @@
   const ACTIVE = ['confirmed', 'preparing', 'out_for_delivery'];
   const REFRESH_MS = 30_000;
 
-  const state = { orders: [], filter: 'active', query: '', seen: new Set(), firstLoad: true, timer: 0, view: '', prices: null };
+  const state = { eventFilter: 'upcoming', orders: [], filter: 'active', query: '', seen: new Set(), firstLoad: true, timer: 0, view: '', prices: null };
 
   const esc = (value) =>
     String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -77,8 +77,8 @@
   function show(view) {
     $('#boot').hidden = true;
     state.view = view;
-    for (const name of ['disabled', 'login', 'orders', 'prices', 'photos']) $(`#view-${name}`).hidden = name !== view;
-    const signedIn = ['orders', 'prices', 'photos'].includes(view);
+    for (const name of ['disabled', 'login', 'orders', 'events', 'prices', 'photos']) $(`#view-${name}`).hidden = name !== view;
+    const signedIn = ['orders', 'events', 'prices', 'photos'].includes(view);
     $('#header-actions').hidden = !signedIn;
     $('#view-switch').hidden = !signedIn;
     $$('.a-switch-btn').forEach((btn) => {
@@ -88,7 +88,8 @@
       else btn.removeAttribute('aria-current');
     });
     clearInterval(state.timer);
-    if (view === 'orders') {
+    if (view === 'orders' || view === 'events') {
+      renderCurrent();
       loadOrders({ quiet: true });
       state.timer = setInterval(() => {
         if (!document.hidden) loadOrders({ quiet: true });
@@ -111,7 +112,119 @@
     return `<li><span><strong>${esc(item.quantity)} × ${esc(item.name)}</strong> <small>${esc(item.variantLabel || '')}</small></span><span>${money(item.total)}</span></li>`;
   }
 
-  function orderCard(order) {
+  /* ---------- events (catering bookings) ---------- */
+
+  const cateringLines = (order) => (order.items || []).filter((item) => item.kind === 'catering');
+  const eventDateOf = (order) => cateringLines(order).map((item) => item.eventDate).filter(Boolean).sort()[0] || '';
+
+  function localDate(iso) {
+    const [y, m, d] = String(iso).split('-').map(Number);
+    return new Date(y, (m || 1) - 1, d || 1);
+  }
+
+  function daysUntil(iso) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return Math.round((localDate(iso) - today) / 86_400_000);
+  }
+
+  function whenLabel(days) {
+    if (days === 0) return 'Today';
+    if (days === 1) return 'Tomorrow';
+    if (days > 1) return `In ${days} days`;
+    if (days === -1) return 'Yesterday';
+    return `${-days} days ago`;
+  }
+
+  function eventBanner(order) {
+    const iso = eventDateOf(order);
+    if (!iso) return '';
+    const date = localDate(iso);
+    const days = daysUntil(iso);
+    const whenClass = days < 0 ? ' a-event-when--past' : days <= 3 ? ' a-event-when--soon' : '';
+    const lines = cateringLines(order)
+      .map((item) => {
+        const title = item.eventName || item.name;
+        const detail = [
+          item.eventName ? `<strong>${esc(item.name)}</strong>` : '',
+          `<strong>${esc(item.guests)} guests</strong>`,
+          item.eventDate && item.eventDate !== iso ? `on ${esc(item.eventDate)}` : '',
+        ].filter(Boolean).join(' · ');
+        return `<h3>${esc(title)}</h3><p>${detail}</p>`;
+      })
+      .join('');
+    const longDate = date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    return `
+      <div class="a-event">
+        <div class="a-event-date" role="img" aria-label="${esc(longDate)}">
+          <span>${esc(date.toLocaleDateString('en-GB', { weekday: 'short' }))}</span>
+          <strong>${date.getDate()}</strong>
+          <span>${esc(date.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }))}</span>
+        </div>
+        <div class="a-event-info">
+          <p class="a-event-when${whenClass}">${esc(whenLabel(days))}</p>
+          ${lines}
+        </div>
+      </div>`;
+  }
+
+  function eventMatches(order) {
+    const iso = eventDateOf(order);
+    if (!iso) return false;
+    const cancelled = order.status === 'cancelled';
+    const upcoming = daysUntil(iso) >= 0;
+    if (state.eventFilter === 'upcoming') return !cancelled && upcoming;
+    if (state.eventFilter === 'past') return !cancelled && !upcoming;
+    if (state.eventFilter === 'cancelled') return cancelled;
+    return true;
+  }
+
+  function renderEvents() {
+    const events = state.orders.filter((order) => eventDateOf(order));
+    const upcoming = events.filter((order) => order.status !== 'cancelled' && daysUntil(eventDateOf(order)) >= 0);
+    const thisWeek = upcoming.filter((order) => daysUntil(eventDateOf(order)) <= 7);
+    const guests = upcoming.reduce(
+      (sum, order) => sum + cateringLines(order).reduce((n, item) => n + (Number(item.guests) || 0), 0),
+      0
+    );
+    const tiles = [
+      ['Upcoming events', upcoming.length],
+      ['Next 7 days', thisWeek.length],
+      ['Guests to serve', guests],
+      ['Upcoming value', money(upcoming.reduce((sum, order) => sum + (order.totals?.total || 0), 0))],
+    ];
+    $('#event-stats').innerHTML = tiles
+      .map(([label, value]) => `<div class="a-stat"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`)
+      .join('');
+
+    const ascending = state.eventFilter === 'upcoming';
+    const list = events
+      .filter(eventMatches)
+      .sort((a, b) => (ascending ? 1 : -1) * eventDateOf(a).localeCompare(eventDateOf(b)));
+    const none = 'No events booked yet. Catering bookings appear here automatically.';
+    const empty = {
+      upcoming: events.length ? 'No upcoming events.' : none,
+      past: 'No past events.',
+      cancelled: 'No cancelled events.',
+      all: none,
+    };
+    $('#events').innerHTML = list.length
+      ? list.map((order) => orderCard(order, { event: true })).join('')
+      : `<p class="a-empty">${empty[state.eventFilter]}</p>`;
+    $$('[data-event-filter]').forEach((tab) => {
+      const active = tab.dataset.eventFilter === state.eventFilter;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  // Orders are always re-rendered (it also keeps the tab title's count fresh).
+  function renderCurrent() {
+    render();
+    if (state.view === 'events') renderEvents();
+  }
+
+  function orderCard(order, options = {}) {
     const status = STATUS[order.status] || { label: order.status };
     const paid = order.paymentStatus === 'paid';
     const c = order.customer || {};
@@ -139,6 +252,7 @@
 
     return `
       <article class="a-order a-order--${esc(order.status)}${isNew ? ' is-new' : ''}" data-number="${esc(order.number)}">
+        ${options.event ? eventBanner(order) : ''}
         <header class="a-order-head">
           <div>
             <h2>${esc(order.number)}${isNew ? ' <span class="a-new">New</span>' : ''}</h2>
@@ -161,7 +275,7 @@
             <p><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></p>
           </section>
           <section>
-            <h3>Delivery</h3>
+            <h3>${options.event ? 'Venue / delivery' : 'Delivery'}</h3>
             <p><strong>${esc(d.zoneLabel || '')}</strong></p>
             ${address ? `<p>${esc(address)}</p>` : ''}
             ${extras.map((line) => `<p class="a-muted">${esc(line)}</p>`).join('')}
@@ -237,16 +351,21 @@
       const fresh = data.orders || [];
       const newOnes = state.firstLoad ? [] : fresh.filter((o) => !state.seen.has(o.number));
       state.orders = fresh;
-      render();
+      renderCurrent();
       for (const order of fresh) state.seen.add(order.number);
       state.firstLoad = false;
       $('#orders-error').textContent = '';
-      $('#updated-at').textContent = `Updated ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} · refreshes every 30 s`;
+      $('#events-error').textContent = '';
+      const updated = `Updated ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} · refreshes every 30 s`;
+      $('#updated-at').textContent = updated;
+      $('#events-updated').textContent = updated;
       if (newOnes.length) toast(`${newOnes.length} new order${newOnes.length > 1 ? 's' : ''}!`, 'new');
       else if (!quiet) toast('Orders up to date');
     } catch (error) {
       if (error.message === 'signed_out') return;
-      $('#orders-error').textContent = 'Could not load orders. Check your connection; retrying automatically.';
+      const message = 'Could not load orders. Check your connection; retrying automatically.';
+      $('#orders-error').textContent = message;
+      $('#events-error').textContent = message;
     }
   }
 
@@ -259,7 +378,7 @@
         body: JSON.stringify(changes),
       });
       state.orders = state.orders.map((o) => (o.number === order.number ? order : o));
-      render();
+      renderCurrent();
       toast(`${order.number} updated`);
     } catch (error) {
       if (error.message === 'signed_out') return;
@@ -722,8 +841,13 @@
   document.addEventListener('click', (event) => {
     const tab = event.target.closest('.a-tab');
     if (tab) {
-      state.filter = tab.dataset.filter;
-      render();
+      if (tab.dataset.eventFilter) {
+        state.eventFilter = tab.dataset.eventFilter;
+        renderEvents();
+      } else {
+        state.filter = tab.dataset.filter;
+        render();
+      }
       return;
     }
     const statusButton = event.target.closest('[data-set-status]');
@@ -746,7 +870,7 @@
   });
 
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && state.view === 'orders') loadOrders({ quiet: true });
+    if (!document.hidden && (state.view === 'orders' || state.view === 'events')) loadOrders({ quiet: true });
   });
 
   /* ---------- boot ---------- */

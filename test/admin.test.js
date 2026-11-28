@@ -290,3 +290,15 @@ test('pages show the round logo and, with a public address, a share picture', ()
   const withoutUrl = createPages({ publicUrl: '' }).get('home').toString('utf8');
   assert.ok(!withoutUrl.includes('og:image'));
 });
+
+test('pages carry the logo splash screen and the home-screen app details', async () => {
+  const { createPages } = require('../lib/pages');
+  const html = createPages({ publicUrl: '' }).get('home').toString('utf8');
+  assert.match(html, /<script src="\/splash\.js\?v=\d+"><\/script>/);
+  assert.match(html, /<div class="splash" aria-hidden="true"><img src="\/img\/logo-badge-512\.webp"/);
+  assert.match(html, /<link rel="manifest" href="\/manifest\.webmanifest">/);
+  const manifest = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'public', 'manifest.webmanifest'), 'utf8'));
+  for (const icon of manifest.icons) {
+    assert.ok(require('node:fs').existsSync(require('node:path').join(__dirname, '..', 'public', icon.src)), icon.src);
+  }
+});

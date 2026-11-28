@@ -1,0 +1,14 @@
+{
+  "name": "The Daily Bites & Sips",
+  "short_name": "Daily Bites",
+  "description": "Plantain chips, pastries, combos and authentic Ghanaian drinks. Tasty treats today, repeat tomorrow.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#3A0508",
+  "theme_color": "#3A0508",
+  "icons": [
+    { "src": "/img/logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/img/logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

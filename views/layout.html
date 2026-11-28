@@ -9,6 +9,9 @@
   <meta name="theme-color" content="#3A0508">
   <link rel="icon" href="/img/favicon-64.png" type="image/png" sizes="64x64">
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" as="image" href="/img/logo-badge-512.webp" type="image/webp">
+  <script src="/splash.js?v=1"></script>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="The Daily Bites &amp; Sips">
   <meta property="og:title" content="{{title}}">
@@ -17,9 +20,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Karla:wght@300;400;500;600;700&display=swap">
-  <link rel="stylesheet" href="/styles.css?v=11">
+  <link rel="stylesheet" href="/styles.css?v=12">
 </head>
 <body data-page="{{page}}">
+  <div class="splash" aria-hidden="true"><img src="/img/logo-badge-512.webp" width="512" height="512" alt=""></div>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true" focusable="false">

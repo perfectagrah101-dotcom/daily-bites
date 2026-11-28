@@ -786,6 +786,62 @@ address {
   }
 }
 
+/* ---------- splash screen (logo, once per visit; see splash.js) ---------- */
+.splash {
+  display: none;
+}
+
+.splash-on .splash {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(60vmax 60vmax at 50% 45%, rgba(232, 175, 106, 0.18), transparent 70%),
+    var(--color-dark);
+  cursor: pointer;
+  animation: splash-out 0.55s ease 1.7s forwards;
+}
+
+.splash img {
+  width: min(62vw, 46vh, 320px);
+  height: auto;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px var(--color-primary),
+    0 30px 80px -20px rgba(0, 0, 0, 0.8);
+  animation: splash-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes splash-in {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes splash-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-on .splash {
+    animation-delay: 1.2s;
+  }
+
+  .splash img {
+    animation: none;
+  }
+}
+
 /* ---------- hero ---------- */
 
 .hero {

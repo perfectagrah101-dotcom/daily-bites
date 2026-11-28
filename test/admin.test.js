@@ -269,3 +269,13 @@ test('scripts and styles are re-checked so new deploys show at once', async (t) 
   const home = await (await fetch(`${base}/`)).text();
   assert.match(home, /app\.js\?v=\d+/);
 });
+
+test('signed-in owner is told when storage is temporary', async (t) => {
+  const { server, base } = await startServer({ adminPassword: PASSWORD, temporaryStorage: true });
+  t.after(() => close(server));
+  const outside = await (await fetch(`${base}/api/admin/session`)).json();
+  assert.equal(outside.temporaryStorage, undefined);
+  const { cookie } = await login(base);
+  const inside = await (await fetch(`${base}/api/admin/session`, { headers: { Cookie: cookie } })).json();
+  assert.equal(inside.temporaryStorage, true);
+});

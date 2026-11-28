@@ -144,6 +144,11 @@ code { padding: 2px 6px; border-radius: 6px; background: var(--panel); font-size
 .a-items .a-total { margin-top: 4px; color: var(--cocoa); font-size: 1rem; font-weight: 800; }
 .a-order-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
 
+/* storage warning */
+.a-warning { margin-bottom: 20px; padding: 14px 18px; border: 2px solid #a3203a; border-radius: 16px; background: #fdeaea; color: #5c0f1c; font-size: 0.92rem; }
+.a-warning strong { display: block; margin-bottom: 2px; font-size: 1rem; }
+.a-warning code { background: #fff; }
+
 /* events */
 .a-intro { margin-top: 4px; }
 .a-stats--four { grid-template-columns: repeat(4, minmax(0, 1fr)); }

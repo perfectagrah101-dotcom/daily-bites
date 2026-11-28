@@ -805,6 +805,9 @@
       $('#password').value = '';
       state.firstLoad = true;
       show('orders');
+      api('/api/admin/session')
+        .then((session) => ($('#storage-warning').hidden = !session.temporaryStorage))
+        .catch(() => {});
     } catch (error) {
       $('#login-error').textContent =
         error.status === 401 ? 'That password is not right.' : error.message || 'Could not sign in.';
@@ -878,6 +881,7 @@
   (async () => {
     try {
       const session = await api('/api/admin/session');
+      $('#storage-warning').hidden = !session.temporaryStorage;
       if (!session.enabled) show('disabled');
       else show(session.authenticated ? 'orders' : 'login');
     } catch {

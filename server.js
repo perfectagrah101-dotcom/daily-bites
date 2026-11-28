@@ -41,6 +41,8 @@ const app = createApp({
   adminPassword: process.env.ADMIN_PASSWORD || '',
   priceStore,
   photos,
+  // On Render, files outside a mounted disk are wiped on every restart/deploy.
+  temporaryStorage: Boolean(process.env.RENDER) && !process.env.DB_FILE,
 });
 
 const server = http.createServer(app);
@@ -60,6 +62,11 @@ server.listen(PORT, HOST, () => {
       ? 'Admin page: /admin'
       : 'Admin page is off. Set ADMIN_PASSWORD to turn it on.'
   );
+  if (process.env.RENDER && !process.env.DB_FILE) {
+    console.warn(
+      'WARNING: DB_FILE is not set, so orders, prices and photos are saved on a temporary disk and are lost on every restart. Add a Render disk at /var/data and set DB_FILE=/var/data/orders.jsonl.'
+    );
+  }
 });
 
 function shutdown() {

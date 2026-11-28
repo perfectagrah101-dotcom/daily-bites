@@ -4,13 +4,13 @@ services:
   - type: web
     name: daily-bites
     runtime: node
-    # Starter (paid) is required for the persistent disk below. On the free
-    # plan the disk is not available and saved orders are lost on restart.
-    plan: starter
+    # Orders, prices and photos are kept in Supabase (see supabase/schema.sql),
+    # so the free plan's temporary disk is fine.
+    plan: free
     region: frankfurt
     buildCommand: npm install
     startCommand: npm start
-    healthCheckPath: /
+    healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
         value: "22"
@@ -20,8 +20,12 @@ services:
         value: "1"
       - key: APP_SECRET
         generateValue: true
-      - key: DB_FILE
-        value: /var/data/orders.jsonl
+      # Supabase → Project Settings → API (or Data API): the Project URL and
+      # the service_role secret key. Keep the key secret.
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
       # Set PUBLIC_URL to the site's https address once you know it,
       # e.g. https://daily-bites.onrender.com
       - key: PUBLIC_URL
@@ -29,7 +33,3 @@ services:
       # Password for the owner-only orders page at /admin. Choose a long one.
       - key: ADMIN_PASSWORD
         sync: false
-    disk:
-      name: orders
-      mountPath: /var/data
-      sizeGB: 1

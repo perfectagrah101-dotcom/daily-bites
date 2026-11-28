@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Karla:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="/admin/admin.css?v=6">
+  <link rel="stylesheet" href="/admin/admin.css?v=7">
 </head>
 <body>
   <header class="a-header">
@@ -27,7 +27,7 @@
   <main class="a-wrap a-main">
     <div class="a-warning" id="storage-warning" role="alert" hidden>
       <strong>Your changes are not being kept.</strong>
-      Photos, prices and orders are wiped every time the site restarts or updates. On Render, add a disk at <code>/var/data</code> and set <code>DB_FILE</code> to <code>/var/data/orders.jsonl</code>.
+      Photos, prices and orders are wiped every time the site restarts or updates. Connect Supabase by adding <code>SUPABASE_URL</code> and <code>SUPABASE_SERVICE_ROLE_KEY</code> in Render → Environment.
     </div>
     <p class="a-loading" id="boot">Loading…</p>
 
@@ -129,6 +129,6 @@
   </main>
 
   <div class="a-toast" id="toast" role="status" aria-live="polite" hidden></div>
-  <script src="/admin/admin.js?v=6" defer></script>
+  <script src="/admin/admin.js?v=7" defer></script>
 </body>
 </html>
